@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Field } from "@/features/operations/components/shared";
 import { useSettingsForm } from "../hooks/use-settings-form";
+import { AvatarPicker } from "./avatar-picker";
 import type { AccountData } from "@/features/operations/types";
 export function ProfileSettings({ account: a }: { account: AccountData }) {
   const s = useSettingsForm("profile");
@@ -9,13 +10,7 @@ export function ProfileSettings({ account: a }: { account: AccountData }) {
   return (
     <section className="card">
       <div className="settings-summary">
-        <span className="avatar">
-          {a.name
-            .split(" ")
-            .slice(-2)
-            .map((n) => n[0])
-            .join("")}
-        </span>
+        <AvatarPicker name={a.name} />
         <div style={{ flex: 1 }}>
           <strong>{a.name}</strong>
           <p className="muted" style={{ fontSize: 13.5, marginTop: 2 }}>
@@ -42,7 +37,15 @@ export function ProfileSettings({ account: a }: { account: AccountData }) {
         </div>
         <div>
           <small>Đăng nhập gần nhất</small>
-          <b>Chưa có dữ liệu</b>
+          <b>
+            {a.last_login
+              ? new Date(a.last_login).toLocaleString("vi-VN", {
+                  timeZone: "Asia/Ho_Chi_Minh",
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })
+              : "Chưa có dữ liệu"}
+          </b>
         </div>
       </div>
       <form

@@ -2,6 +2,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ClientResponseError } from 'pocketbase';
+import { openingCookie } from './opening-cookie';
 import { createServerClient, sessionCookie } from '@/lib/pocketbase/server';
 export type LoginState = { error: string };
 export async function login(_: LoginState, form: FormData): Promise<LoginState> {
@@ -17,6 +18,8 @@ export async function login(_: LoginState, form: FormData): Promise<LoginState> 
       httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/',
       ...(form.get('remember') ? { maxAge: Math.max(0, Math.floor(JSON.parse(Buffer.from(result.token.split('.')[1], 'base64url').toString()).exp - Date.now() / 1000)) } : {}),
     });
+    // Readable by the browser so the opening screen can clear it; it carries nothing sensitive.
+    (await cookies()).set(openingCookie, '1', { sameSite: 'lax', path: '/', maxAge: 30 });
   } catch (error) {
     if (error instanceof ClientResponseError && error.status === 429) return { error: 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.' };
     if (error instanceof ClientResponseError && [400, 401, 403].includes(error.status)) return { error: 'Email hoặc mật khẩu không đúng.' };

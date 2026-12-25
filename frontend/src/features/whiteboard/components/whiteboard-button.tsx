@@ -16,7 +16,7 @@ export function WhiteboardButton() {
   useWhiteboardShortcut(onShortcut);
   return (
     <>
-      <button type="button" className="nav" onClick={openBoard}>
+      <button type="button" className="nav" data-tooltip="Bảng trắng" data-tooltip-mini data-tooltip-side="right" onClick={openBoard}>
         <StickyNote size={18} strokeWidth={1.9} />Bảng trắng      </button>
       {open && <WhiteboardWindow onClosed={() => setOpen(false)} />}
     </>

@@ -7,8 +7,8 @@
 .admin-sidebar {
   flex:1 1 240px;
   max-width:100%;
-  background:#0A2B5C;
-  padding:22px 14px;
+  background:#06204C;
+  padding:14px;
   display:flex;
   flex-direction:column;
   gap:24px
@@ -17,19 +17,16 @@
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:6px;
+  justify-content:center;
+  min-height:44px;
   color:#fff;
-  padding:6px 0 4px
+  flex-shrink:0
 }
-.sidebar-brand>span {
-  font-size:19px;
-  font-weight:700
-}
-.sidebar-brand small {
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:.08em;
-  color:#9FB6D8
+.sidebar-brand .brand-logo {
+  display:block;
+  width:100%;
+  max-width:176px;
+  height:auto
 }
 .admin-sidebar nav {
   display:flex;
@@ -54,7 +51,7 @@
   text-decoration:none
 }
 .nav.on {
-  background:#1D4E91;
+  background:#1A3A70;
   color:#fff
 }
 .nav svg {
@@ -65,7 +62,7 @@
   display:flex;
   flex-direction:column;
   gap:4px;
-  border-top:1px solid #1D4E91;
+  border-top:1px solid #1A3A70;
   padding-top:14px
 }
 /* "Bảng trắng" + "Không gian của tôi" sit right above the divider; they take over the push-to-bottom spacing. */
@@ -128,7 +125,7 @@
   border:0;
   border-radius:8px;
   background:transparent;
-  color:#0A2B5C
+  color:#143161
 }
 .notification-button>span {
   position:absolute;
@@ -158,11 +155,13 @@
   width:38px;
   height:38px;
   border-radius:19px;
-  background:#1D4E91;
+  background:#1A3A70;
   color:#fff;
   font-size:13px;
   font-weight:700
 }
+.avatar { flex:none; overflow:hidden; }
+.avatar>img { width:100%; height:100%; object-fit:cover; }
 .staff-profile>span:last-child {
   display:flex;
   flex-direction:column
@@ -189,7 +188,7 @@
 .dashboard-title h1 {
   font-size:28px;
   font-weight:700;
-  color:#0A2B5C
+  color:#143161
 }
 .dashboard-title p {
   margin-top:6px;
@@ -252,9 +251,11 @@
   justify-content:center;
   width:52px;
   height:30px;
-  border-radius:6px;
-  font-size:10.5px;
-  font-weight:800;
+  border-radius:4px;
+  flex:none;
+  line-height:1;
+  font-size:12px;
+  font-weight:700;
   color:#fff
 }
 .route-label {
@@ -288,7 +289,7 @@
   display:block;
   height:6px;
   border-radius:3px;
-  background:#1E5FC2
+  background:#005BA6
 }
 .changes-row {
   grid-template-columns:56px minmax(0,1fr) 140px 84px
@@ -331,7 +332,7 @@
   border:1px solid #DCE6F2;
   border-radius:12px;
   padding:18px;
-  box-shadow:0 8px 28px #0A2B5C22;
+  box-shadow:0 8px 28px #14316122;
   z-index:10
 }
 .notification-panel h2 {
@@ -441,7 +442,7 @@
 
 /* The viewport owns the shell; each module owns its content scroll. */
 .admin-shell { height:100dvh; min-height:0; overflow:hidden; flex-wrap:nowrap; }
-.admin-sidebar { flex:0 0 224px; min-height:0; overflow:hidden; }
+.admin-sidebar { position:relative; flex:0 0 var(--sidebar-w,264px); min-height:0; overflow:hidden; }
 .admin-sidebar nav { min-height:0; overflow:auto; }
 .admin-main,.rates-main { min-height:0; overflow:hidden; }
 .dashboard-content,.op-content,.rates-content { min-height:0; overflow:auto; flex:1; }
@@ -449,29 +450,45 @@
 .admin-shell *::-webkit-scrollbar,dialog *::-webkit-scrollbar { display:none; }
 @media(max-width:850px) {
  .admin-shell { flex-wrap:nowrap; }
- .admin-sidebar { flex:0 0 190px; gap:16px; padding:18px 10px; }
+ .admin-sidebar { flex:0 0 var(--sidebar-w,212px); gap:16px; padding:14px 10px; }
  .sidebar-brand { flex-direction:column; }
  .admin-sidebar nav,.sidebar-bottom { flex-direction:column; flex-wrap:nowrap; }
  .sidebar-bottom { margin-top:auto; flex-shrink:0; }
 }
-@media(max-width:520px) { .admin-sidebar { flex-basis:148px; } .sidebar-brand>span { font-size:16px; } }
+@media(max-width:520px) { .admin-sidebar { flex-basis:var(--sidebar-w,148px); } }
+/* Resizable sidebar — components/layout/sidebar-resizer.tsx */
+.sidebar-resizer { position:absolute; top:0; right:0; bottom:0; width:6px; cursor:col-resize; touch-action:none; outline:none; }
+.sidebar-resizer:hover,.sidebar-resizer:active,.sidebar-resizer:focus-visible { background:#1A3A70; }
+.sidebar-brand .brand-mark { display:none; width:44px; height:auto; }
+/* Icons only. font-size:0 hides the labels visually but keeps them for screen readers. */
+html[data-sidebar-mini] .admin-sidebar { padding-inline:10px; }
+html[data-sidebar-mini] .sidebar-brand .brand-logo { display:none; }
+html[data-sidebar-mini] .sidebar-brand .brand-mark { display:block; }
+html[data-sidebar-mini] .admin-sidebar .nav { justify-content:center; gap:0; width:100%; padding:0; font-size:0; }
 /* Shared carrier logo — components/ui/carrier-logo.tsx. Global so every page sizes it the same. */
 .carrier-logo {
   display:block;
   flex:none;
   max-width:none;
-  object-fit:contain
+  object-fit:contain;
+  /* Fills the rest of the box with the logo's own corner colour, so wide logos look taller without scaling their text. */
+  background-repeat:no-repeat;
+  background-position:0 0;
+  background-size:4000% 4000%;
+  border-radius:4px
 }
 .carrier-logo-sm { width:48px; height:28px; min-width:48px }
 .carrier-logo-md { width:52px; height:30px; min-width:52px }
-.carrier-logo-lg { width:64px; height:30px; min-width:64px }
+.carrier-logo-lg { width:64px; height:32px; min-width:64px }
+span.carrier-badge-sm { width:48px; height:28px }
+span.carrier-badge-lg { width:64px; height:32px; font-size:13px }
 /* Status badges — solid background + white text everywhere (same style as "Hết hạn").
    Prefixed with `span` so these win over the page stylesheets loaded later. */
 :root {
   --status-green:#1e7a46;
   --status-orange:#c26a00;
   --status-red:#b3261e;
-  --status-blue:#1e4f91;
+  --status-blue:#143161;
 }
 span.rate-status,
 span.import-result,

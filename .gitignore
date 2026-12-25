@@ -19,3 +19,6 @@ frontend/*.tsbuildinfo
 frontend/.qa/
 
 frontend/.verification/
+
+# Scratch folder, not part of the project
+zlocal/

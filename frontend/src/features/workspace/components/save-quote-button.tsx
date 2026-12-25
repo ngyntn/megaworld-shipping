@@ -20,7 +20,7 @@ export function SaveQuoteButton({ label, options }: Props) {
         type="button"
         className="ic"
         aria-label="Lưu báo giá vào Không gian của tôi"
-        title="Lưu báo giá"
+        data-tooltip="Lưu báo giá"
         disabled={pending || !options.length}
         onClick={() => (options.length === 1 ? run(() => saveQuote(options[0].id)) : setChoosing(true))}
       >

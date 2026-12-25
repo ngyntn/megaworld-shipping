@@ -1,14 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 import { StyledSelect } from "@/components/ui/styled-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Pagination } from "@/components/ui/pagination";
-import { Upload } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import type { Catalog, RateList } from "../types";
 import { useRateList } from "../hooks/use-rate-list";
+import { useRateNavigation } from "../hooks/use-rate-navigation";
 import { RatesTable } from "./rates-table";
 import { useRateModals } from "../hooks/use-rate-modals";
 import { SelectionBar } from "@/features/bulk-delete/components/selection-bar";
@@ -20,9 +19,9 @@ type Props = {
   params: Record<string, string | undefined>;
 };
 export function RatesList({ catalog, data, params }: Props) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const filter = (key: string, value: string) => startTransition(() => router.push(state.href({ [key]: value, page: "1" }), { scroll: false }));
+  const { pending, target, navigate } = useRateNavigation();
+  const filter = (key: string, value: string) => navigate(state.href({ [key]: value, page: "1" }));
+  const shown: Props["params"] = target ? Object.fromEntries(new URLSearchParams(target.split("?")[1])) : params;
   const state = useRateList(data.items, params);
   const modals = useRateModals();
   const { showCost, setShowCost, selected, setSelected, href } = state;
@@ -54,7 +53,7 @@ export function RatesList({ catalog, data, params }: Props) {
             Import Excel
           </button>
           <button type="button" className="btn" disabled={modals.loading} onClick={() => modals.open({ kind: "editor" })}>
-            + Thêm dòng giá
+            <Plus size={16} strokeWidth={2.75} />Thêm dòng giá
           </button>
         </div>
       </div>
@@ -63,11 +62,15 @@ export function RatesList({ catalog, data, params }: Props) {
           {tabs.map(([key, label]) => (
             <Link
               key={key}
-              className={`rate-tab ${(params.tab || "current") === key ? "on" : ""}`}
+              className={`rate-tab ${(shown.tab || "current") === key ? "on" : ""}`}
               aria-current={
-                (params.tab || "current") === key ? "page" : undefined
+                (shown.tab || "current") === key ? "page" : undefined
               }
               href={href({ tab: key, page: "1" })}
+              onNavigate={(event) => {
+                event.preventDefault();
+                navigate(href({ tab: key, page: "1" }));
+              }}
             >
               {label}
               {key !== "all" &&
@@ -84,9 +87,9 @@ export function RatesList({ catalog, data, params }: Props) {
             ["pod", "POD"],
             ["carrier", "Hãng tàu"],
           ].map(([key, label]) => (
-            <StyledSelect key={key} label={label} value={params[key] || ""} onValueChange={value => filter(key, value)} options={[{ value: "", label: `Tất cả ${label}` }, ...(key === "carrier" ? catalog.carriers.map(c => ({ value: c.id, label: c.code })) : catalog.ports.filter(p => key === "pol" ? p.can_be_pol : p.can_be_pod).map(p => ({ value: p.id, label: p.name })))]} />
+            <StyledSelect key={key} label={label} value={shown[key] || ""} onValueChange={value => filter(key, value)} options={[{ value: "", label: `Tất cả ${label}` }, ...(key === "carrier" ? catalog.carriers.map(c => ({ value: c.id, label: c.code })) : catalog.ports.filter(p => key === "pol" ? p.can_be_pol : p.can_be_pod).map(p => ({ value: p.id, label: p.name })))]} />
           ))}
-          <DatePicker label="Validity" mode="month" name="month" value={params.month || ""} onValueChange={value => filter("month", value)} />
+          <DatePicker label="Validity" mode="month" name="month" value={shown.month || ""} onValueChange={value => filter("month", value)} />
         </form>
         <SelectionBar
           count={chosen.length}
@@ -100,14 +103,13 @@ export function RatesList({ catalog, data, params }: Props) {
             })
           }
         />
-        <RatesTable data={data} state={state} />
+        <RatesTable data={data} state={state} loading={pending} />
         <footer className="rates-pagination">
           <span>
-            Hiển thị {data.total ? (data.page - 1) * pageSize + 1 : 0}–
-            {Math.min(data.page * pageSize, data.total)} / {data.total} dòng giá
+            Hiển thị {Math.max(0, Math.min(pageSize, data.total - (data.page - 1) * pageSize))} / {data.total} dòng giá
             · giá hết hạn tự đổi trạng thái theo ngày
           </span>
-          <Pagination page={data.page} pages={data.pages} pending={pending} href={page => href({ page: String(page) })} />
+          <Pagination page={data.page} pages={data.pages} pending={pending} href={page => href({ page: String(page) })} onNavigate={navigate} />
         </footer>
       </section>
     </main>

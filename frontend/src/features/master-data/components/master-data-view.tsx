@@ -1,4 +1,5 @@
 "use client";
+import { Plus } from "lucide-react";
 import { SelectionBar } from "@/features/bulk-delete/components/selection-bar";
 import { useBulkDelete } from "@/features/bulk-delete/hooks/use-bulk-delete";
 import { useRowSelection } from "@/features/bulk-delete/hooks/use-row-selection";
@@ -42,7 +43,7 @@ export function MasterDataView({
             <p>Quản lý danh mục hãng tàu, logo và cảng biển</p>
           </div>
           <button className="btn" onClick={() => s.setSelected(undefined)}>
-            + Thêm {lines ? "hãng tàu" : "cảng"}
+            <Plus size={16} strokeWidth={2.75} />Thêm {lines ? "hãng tàu" : "cảng"}
           </button>
         </div>
         <div className="op-tabs" role="tablist" aria-label="Danh mục">

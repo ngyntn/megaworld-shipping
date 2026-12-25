@@ -11,6 +11,7 @@ export function useLogoPicker() {
   const [previewUrl, setPreviewUrl] = useState("");
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [removed, setRemoved] = useState(false);
 
   useEffect(() => {
     if (!file) return setPreviewUrl("");
@@ -28,7 +29,16 @@ export function useLogoPicker() {
       return;
     }
     setError("");
+    setRemoved(false);
     setFile(next);
+  }
+
+  /** Drops the newly chosen file; with none chosen, marks the saved logo for removal on save. */
+  function remove() {
+    if (input.current) input.current.value = "";
+    setError("");
+    if (file) setFile(null);
+    else setRemoved(true);
   }
 
   function onDrop(event: React.DragEvent) {
@@ -48,6 +58,8 @@ export function useLogoPicker() {
     previewUrl,
     error,
     dragging,
+    removed,
+    remove,
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => pick(event.target.files?.[0]),
     onDrop,
     onDragOver: (event: React.DragEvent) => {

@@ -14,7 +14,7 @@
 .op-title h1 {
   font-size: 28px;
   font-weight: 700;
-  color: #0a2b5c;
+  color: #143161;
 }
 .op-title p {
   margin-top: 6px;
@@ -34,6 +34,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* The schedule form pairs fields side by side, so it needs more room for "Chọn cảng đến" on one line. */
+@media (min-width: 601px) {
+  .op-columns:has(.op-schedules) > .op-form { flex-basis: 410px; }
 }
 .op-list {
   flex: 999 1 600px;
@@ -92,7 +96,7 @@
   min-width: 0;
 }
 .op-field:focus-within {
-  border-color: #1e5fc2;
+  border-color: #005BA6;
 }
 .op-grid {
   display: grid;
@@ -114,7 +118,7 @@
   border-radius: 8px;
   background: #eaf1fb;
   font-size: 13.5px;
-  color: #1e3a66;
+  color: #143161;
 }
 .op-list-heading {
   padding: 16px 20px;
@@ -177,7 +181,7 @@
   border-radius: 7px;
   border: 1px solid #cfdbea;
   background: #fff;
-  color: #0b3a75;
+  color: #143161;
   flex-shrink: 0;
 }
 .op-badge {
@@ -186,7 +190,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: #eaf1fb;
-  color: #1e4f91;
+  color: #143161;
   white-space: nowrap;
 }
 .op-badge.green,
@@ -219,8 +223,8 @@
   color: #44546e;
 }
 .op-tabs button[aria-selected="true"] {
-  color: #0b3a75;
-  border-color: #0b3a75;
+  color: #143161;
+  border-color: #143161;
   font-weight: 700;
 }
 .op-master {
@@ -242,7 +246,7 @@
   cursor: pointer;
 }
 .op-toggle[aria-checked="true"] {
-  background: #0b3a75;
+  background: #143161;
   justify-content: flex-end;
 }
 .op-toggle span {
@@ -262,18 +266,18 @@
   background: #f7fafd;
   text-align: center;
   font-size: 13px;
-  color: #0b3a75;
+  color: #143161;
 }
 .op-logo-upload { cursor: pointer; transition: border-color .15s, background .15s; }
 .op-logo-upload:hover,
 .op-logo-upload:focus-within,
-.op-logo-upload.is-dragging { border-color: #0b3a75; background: #eef4fb; }
-.op-logo-upload input {
-  max-width: 100%;
-  font-size: 12px;
-  cursor: pointer;
-}
-.op-logo-upload input::file-selector-button { cursor: pointer; }
+.op-logo-upload.is-dragging { border-color: #143161; background: #eef4fb; }
+/* The native file control is hidden; the whole drop zone opens the picker. */
+.op-logo-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.op-logo-field { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.op-logo-field .op-logo-upload { position: relative; align-self: stretch; }
+.op-logo-remove { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: #143161; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.op-logo-remove:hover { background: #eef4fc; }
 .op-logo-preview { width: 120px; height: 56px; object-fit: contain; }
 .op-logo-placeholder { display: grid; place-items: center; width: 120px; height: 56px; color: #6b7c95; }
 .op-logo-error { color: #b42318; font-weight: 600; }
@@ -328,7 +332,7 @@
 }
 .settings-summary strong {
   font-size: 19px;
-  color: #0a2b5c;
+  color: #143161;
 }
 .settings-meta {
   display: grid;
@@ -354,7 +358,7 @@
 }
 .header-caption {
   flex: 1;
-  color: #0a2b5c;
+  color: #143161;
   font-size: 18px;
 }
 .op-soon {
@@ -397,6 +401,6 @@
 }
 /* Row-selection checkbox column (bulk delete) */
 .op-table .op-check-col { width:44px; padding-right:0; }
-.op-list .selection-status { padding:10px 20px; margin:0; border-top:1px solid #e8eef6; }
+.op-list .selection-status { padding:10px 20px 10px 4px; margin:0; border-top:1px solid #e8eef6; }
 /* Keep the catalog table above the window bottom while the selection bar is shown. */
 .op-list:has(> .selection-status) .catalog-table-scroll { --catalog-table-top: 306px; }

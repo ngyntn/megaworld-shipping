@@ -40,7 +40,7 @@ export function SavedQuotesCard({ quotes, today }: { quotes: SavedQuote[]; today
               </div>
               <div className="ws-row-actions">
                 <button type="button" className="ws-icon" aria-label="Sao chép báo giá" onClick={() => copy(q)}><Copy size={16} /></button>
-                <button type="button" className="ws-icon" aria-label="Xóa báo giá" disabled={removal.pending} onClick={() => removal.remove(q.id)}><Trash2 size={16} /></button>
+                <button type="button" className="ws-icon ws-delete" aria-label="Xóa báo giá" disabled={removal.pending} onClick={() => removal.remove(q.id)}><Trash2 size={16} /></button>
               </div>
             </li>
           ))}

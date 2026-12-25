@@ -49,7 +49,7 @@ export function PortsTable({ rows, selection, pending, onToggle, onEdit }: Props
               </button>
             </td>
             <td>
-              <button className="op-icon" aria-label={"Sửa " + p.name} onClick={() => onEdit(p)}>
+              <button className="op-icon" aria-label={"Sửa " + p.name} data-tooltip="Sửa" onClick={() => onEdit(p)}>
                 <Pencil size={16} />
               </button>
             </td>

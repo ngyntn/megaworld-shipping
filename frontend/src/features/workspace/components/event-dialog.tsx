@@ -13,7 +13,7 @@ import { DialogActions, WorkspaceDialog } from "./workspace-dialog";
 
 export function EventDialog({ draft, tags, onClosed }: { draft: EventDraft; tags: WorkspaceTag[]; onClosed: () => void }) {
   return (
-    <WorkspaceDialog size="lg" title={draft.event ? "Sửa ghi chú" : "Thêm ghi chú"} onClosed={onClosed}>
+    <WorkspaceDialog size="lg" title={draft.event ? "Sửa lịch" : "Thêm lịch"} onClosed={onClosed}>
       <EventForm draft={draft} tags={tags} />
     </WorkspaceDialog>
   );

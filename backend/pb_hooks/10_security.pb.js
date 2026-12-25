@@ -9,7 +9,7 @@ onRecordValidate((e) => {
 onRecordUpdateRequest((e) => {
   if (!e.hasSuperuserAuth()) {
     require(__hooks + "/lib/validation.js").keys(e.requestInfo().body,
-      ["name", "job_title", "phone", "email", "password", "passwordConfirm", "oldPassword"]);
+      ["name", "job_title", "phone", "avatar", "email", "password", "passwordConfirm", "oldPassword"]);
   }
   e.next();
 }, "staff");
@@ -27,3 +27,12 @@ onRealtimeSubscribeRequest((e) => {
   if (!e.hasSuperuserAuth()) throw new ForbiddenError("Application realtime subscriptions are disabled.");
   e.next();
 });
+
+// Only real sign-ins count: token refreshes reach this hook with an empty authMethod.
+onRecordAuthRequest((e) => {
+  if (e.authMethod === "password") {
+    e.record.set("last_login", new DateTime());
+    e.app.save(e.record);
+  }
+  e.next();
+}, "staff");

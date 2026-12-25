@@ -1,0 +1,56 @@
+.list-loader {
+  position: sticky;
+  left: 0;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #143161;
+  font-size: 13px;
+  font-weight: 600;
+}
+.list-loader svg { overflow: visible; }
+.list-box {
+  animation-duration: 3s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+.list-box-1 { animation-name: list-box-1; }
+.list-box-2 { animation-name: list-box-2; }
+.list-box-3 { animation-name: list-box-3; }
+.list-box-4 { animation-name: list-box-4; }
+@keyframes list-box-1 {
+  0% { transform: translateY(-14px); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  5% { opacity: 1; }
+  10% { transform: translateY(0); opacity: 1; }
+  13% { transform: translateY(-1.2px); }
+  16%, 86% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  95%, 100% { transform: translateY(-14px); opacity: 0; }
+}
+@keyframes list-box-2 {
+  0%, 9% { transform: translateY(-14px); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  14% { opacity: 1; }
+  19% { transform: translateY(0); opacity: 1; }
+  22% { transform: translateY(-1.2px); }
+  25%, 78% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  87%, 100% { transform: translateY(-14px); opacity: 0; }
+}
+@keyframes list-box-3 {
+  0%, 18% { transform: translateY(-14px); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  23% { opacity: 1; }
+  28% { transform: translateY(0); opacity: 1; }
+  31% { transform: translateY(-1.2px); }
+  34%, 70% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  79%, 100% { transform: translateY(-14px); opacity: 0; }
+}
+@keyframes list-box-4 {
+  0%, 27% { transform: translateY(-14px); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+  32% { opacity: 1; }
+  37% { transform: translateY(0); opacity: 1; }
+  40% { transform: translateY(-1.2px); }
+  43%, 62% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.4,0,1,1); }
+  71%, 100% { transform: translateY(-14px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .list-box { animation: none; } }

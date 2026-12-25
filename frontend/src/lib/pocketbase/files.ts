@@ -7,8 +7,17 @@ import type { RecordModel } from "pocketbase";
  * (e.g. queries using `fields`), so the collection is always filled in here.
  */
 export function carrierLogoUrl(pb: PocketBase, carrier: { id: string; logo?: string }) {
-  if (!carrier.logo) return "";
-  const url = pb.files.getURL({ ...carrier, collectionName: "carriers" } as RecordModel, carrier.logo);
+  return publicFileUrl(pb, "carriers", carrier.id, carrier.logo);
+}
+
+/** Small square version of the signed-in staff member's picture, "" when none is uploaded. */
+export function staffAvatarUrl(pb: PocketBase, staff: { id: string; avatar?: string }) {
+  return publicFileUrl(pb, "staff", staff.id, staff.avatar, { thumb: "160x160" });
+}
+
+function publicFileUrl(pb: PocketBase, collectionName: string, id: string, file?: string, query?: { thumb: string }) {
+  if (!file) return "";
+  const url = pb.files.getURL({ id, collectionName } as RecordModel, file, query);
   // The server talks to PocketBase over an internal address; browsers need the public one.
   const publicBase = process.env.POCKETBASE_PUBLIC_URL?.replace(/\/+$/, "");
   const internalBase = pb.baseURL.replace(/\/+$/, "");

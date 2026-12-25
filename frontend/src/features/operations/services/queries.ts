@@ -1,4 +1,7 @@
 import "server-only";
+import type PocketBase from "pocketbase";
+import { getAllSchedules } from "@/features/schedules/services/all-schedules";
+import { matchesScheduleSearch } from "@/features/schedules/utils";
 import { SCHEDULE_PAGE_SIZE } from "@/lib/pagination";
 import { requireSession } from "@/features/auth/services/session";
 import { carrierLogoUrl, getCarrierLogos } from "@/lib/pocketbase/files";
@@ -40,13 +43,29 @@ export async function getOperationsCatalog(): Promise<OperationsCatalog> {
     })),
   };
 }
+/** The backend has no keyword filter: match across every page here, then cut out the requested one. */
+async function searchSchedules(pb: PocketBase, filters: Record<string, string>, keyword: string): Promise<SchedulePage> {
+  const matches = (await getAllSchedules(pb, filters)).filter((row) => matchesScheduleSearch(row, keyword));
+  const page = Math.max(1, Number(filters.page) || 1);
+  const start = (page - 1) * SCHEDULE_PAGE_SIZE;
+  return {
+    items: matches.slice(start, start + SCHEDULE_PAGE_SIZE),
+    page,
+    has_more: start + SCHEDULE_PAGE_SIZE < matches.length,
+    total: matches.length,
+    pages: Math.max(1, Math.ceil(matches.length / SCHEDULE_PAGE_SIZE)),
+  };
+}
 export async function getSchedules(
   query: Record<string, string> = {},
 ): Promise<SchedulePage> {
   const { pb } = await requireSession();
-  const result = await pb.send<SchedulePage>("/api/megaworld/admin/schedules", {
-    query: { ...query, per_page: SCHEDULE_PAGE_SIZE },
-  });
+  const { q = "", ...filters } = query;
+  const result = q.trim()
+    ? await searchSchedules(pb, filters, q.trim())
+    : await pb.send<SchedulePage>("/api/megaworld/admin/schedules", {
+        query: { ...filters, per_page: SCHEDULE_PAGE_SIZE },
+      });
   if (result.page > result.pages) return getSchedules({ ...query, page: String(result.pages) });
   const logos = await getCarrierLogos(pb);
   return { ...result, items: result.items.map((schedule) => ({ ...schedule, carrier: { ...schedule.carrier, logoUrl: logos.get(schedule.carrier.id) || "" } })) };
@@ -65,6 +84,7 @@ export async function getAccount(): Promise<AccountData> {
     phone: staff.phone,
     job_title: staff.job_title,
     created: staff.created,
+    last_login: staff.last_login || "",
     storefront: {
       id: s?.id || "",
       slug: s?.slug || "",

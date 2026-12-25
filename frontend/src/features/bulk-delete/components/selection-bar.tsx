@@ -14,7 +14,7 @@ export function SelectionBar({ count, scope, pending, onDelete }: Props) {
   if (!count) return null;
   return (
     <p className="selection-status">
-      <button type="button" className="selection-delete" aria-label={`Xoá ${count} dòng đã chọn`} title="Xoá các dòng đã chọn" disabled={pending} onClick={onDelete}>
+      <button type="button" className="selection-delete" aria-label={`Xoá ${count} dòng đã chọn`} data-tooltip="Xoá các dòng đã chọn" disabled={pending} onClick={onDelete}>
         <Trash2 size={16} />
       </button>
       Đã chọn {count} dòng{scope ? ` ${scope}` : ""}.

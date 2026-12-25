@@ -5,14 +5,19 @@ import { CarrierLogo } from "@/components/ui/carrier-logo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SaveQuoteButton } from "@/features/workspace/components/save-quote-button";
 import { money, shortDate, timestamp } from "@/lib/format";
+import { SearchX } from "lucide-react";
+import { ListLoader } from "@/components/feedback/list-loader";
+import { EmptyState } from "@/components/feedback/empty-state";
 import type { RateList } from "../types";
 import type { useRateList } from "../hooks/use-rate-list";
 export function RatesTable({
   data,
   state,
+  loading,
 }: {
   data: RateList;
   state: ReturnType<typeof useRateList>;
+  loading: boolean;
 }) {
   const { rows, selected, setSelected, showCost } = state;
   const modals = useRateModals();
@@ -21,6 +26,7 @@ export function RatesTable({
       className="rate-table-scroll"
       tabIndex={0}
       aria-label="Bảng giá cuộn ngang"
+      aria-busy={loading}
     >
       <table className="rate-table">
         <colgroup>
@@ -68,7 +74,7 @@ export function RatesTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((group) => {
+          {!loading && rows.map((group) => {
             const r = group[0],
               expired = r.valid_to < data.today,
               upcoming = r.valid_from > data.today;
@@ -160,7 +166,7 @@ export function RatesTable({
                     <button
                       type="button"
                       className="ic"
-                      aria-label="Sửa"
+                      aria-label="Sửa" data-tooltip="Sửa"
                       onClick={() => modals.open({ kind: "editor", id: r.id })}
                     >
                       <Pencil size={16} />
@@ -168,7 +174,7 @@ export function RatesTable({
                     <button
                       type="button"
                       className="ic"
-                      aria-label="Nhân bản rồi chỉnh"
+                      aria-label="Nhân bản" data-tooltip="Nhân bản"
                       onClick={() => modals.open({ kind: "editor", id: r.id, duplicate: true })}
                     >
                       <Copy size={16} />
@@ -176,7 +182,7 @@ export function RatesTable({
                     <button
                       type="button"
                       className="ic"
-                      aria-label="Lịch sử giá"
+                      aria-label="Lịch sử giá" data-tooltip="Lịch sử giá"
                       onClick={() => modals.open({ kind: "history", series: r.series })}
                     >
                       <History size={16} />
@@ -192,10 +198,9 @@ export function RatesTable({
           })}
         </tbody>
       </table>
-      {!rows.length && (
-        <p className="empty-state rate-empty">
-          Không có giá phù hợp với bộ lọc.
-        </p>
+      {loading && <ListLoader label="Đang tải danh sách giá cước…" />}
+      {!loading && !rows.length && (
+        <EmptyState icon={SearchX} message="Không có giá phù hợp với bộ lọc." />
       )}
     </div>
   );

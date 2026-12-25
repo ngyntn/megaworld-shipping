@@ -40,11 +40,11 @@ function TagForm({ tag, onClose }: { tag?: WorkspaceTag; onClose: () => void }) 
   }}>
     <header className="ws-tag-form-head">
       <h3>{tag ? "Sửa nhãn" : "Thêm nhãn"}</h3>
-      {tag && <button type="button" className="ws-icon ws-tag-delete" disabled={busy} aria-label={`Xóa nhãn ${tag.name}`} title="Xóa nhãn" onClick={() => removal.remove(tag.id, onClose)}><Trash2 size={16} /></button>}
+      {tag && <button type="button" className="ws-icon ws-tag-delete" disabled={busy} aria-label={`Xóa nhãn ${tag.name}`} data-tooltip="Xóa nhãn" onClick={() => removal.remove(tag.id, onClose)}><Trash2 size={16} /></button>}
     </header>
     <fieldset className="ws-tag-picker"><legend>Chọn màu nhạt</legend>
       <div className="ws-color-palette">
-        {(Object.entries(tagColors) as [TagColor, (typeof tagColors)[TagColor]][]).map(([key, meta]) => <label key={key} style={{ background: meta.fill }} title={meta.label}>
+        {(Object.entries(tagColors) as [TagColor, (typeof tagColors)[TagColor]][]).map(([key, meta]) => <label key={key} style={{ background: meta.fill }} data-tooltip={meta.label}>
           <input type="radio" name="color" value={key} checked={color === key} onChange={() => setColor(key)} aria-label={meta.label} />
           {color === key && <span aria-hidden="true">✓</span>}
         </label>)}

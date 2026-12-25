@@ -6,10 +6,10 @@ import { useState } from "react";
 import { Pencil, CalendarX2, Upload } from "lucide-react";
 import { ModalSurface } from "@/components/ui/modal-surface";
 import { ScheduleImportDialog } from "./schedule-import-dialog";
+import { ListLoader } from "@/components/feedback/list-loader";
 import { CarrierLogo } from "@/components/ui/carrier-logo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ExportButton } from "@/features/excel-export/components/export-button";
-import { matchesScheduleSearch } from "../utils";
 import { SelectionBar } from "@/features/bulk-delete/components/selection-bar";
 import { useBulkDelete } from "@/features/bulk-delete/hooks/use-bulk-delete";
 import { useRowSelection } from "@/features/bulk-delete/hooks/use-row-selection";
@@ -36,10 +36,9 @@ export function SchedulesView({
   initial: SchedulePage;
 }) {
   const s = useSchedules(initial, catalog),
-    [search, setSearch] = useState(""),
     [month, setMonth] = useState(""),
     [importing, setImporting] = useState(false);
-  const rows = s.list.items.filter((r) => matchesScheduleSearch(r, search));
+  const rows = s.list.items;
   const selection = useRowSelection(rows.map((r) => r.id));
   const bulk = useBulkDelete("schedules", () => {
     selection.clear();
@@ -50,7 +49,11 @@ export function SchedulesView({
       <ModuleHeader
         name={name}
         placeholder="Tìm tàu, chuyến, tuyến…"
-        onSearch={setSearch}
+        searchOnEnter
+        onSearch={(value) => {
+          const q = value.trim();
+          if (q !== (s.query.q || "")) s.filter("q", q);
+        }}
       />
       <div className="op-content">
         <div className="op-title">
@@ -59,7 +62,7 @@ export function SchedulesView({
             <p>Nhập tay từng chuyến · transit time tự tính từ ETD và ETA</p>
           </div>
           <div className="dashboard-actions">
-            <ExportButton kind="schedules" selectedIds={selection.selected} selectedCount={selection.selected.length} filters={{ ...s.query, q: search }} disabled={s.pending || bulk.pending} />
+            <ExportButton kind="schedules" selectedIds={selection.selected} selectedCount={selection.selected.length} filters={s.query} disabled={s.pending || bulk.pending} />
             <button type="button" className="btn2" onClick={() => setImporting(true)}>
               <Upload size={16} />
               Import Excel
@@ -87,7 +90,7 @@ export function SchedulesView({
                 bulk.remove({ ids: selection.selected, count: selection.selected.length, all: selection.allSelected })
               }
             />
-            <div className="op-table-wrap">
+            <div className="op-table-wrap" aria-busy={s.loading}>
               <table className="op-table op-schedules">
                 <thead>
                   <tr>
@@ -110,7 +113,7 @@ export function SchedulesView({
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {!s.loading && rows.map((r) => (
                     <tr key={r.id}>
                       <td className="op-check-col">
                         <Checkbox size="sm" aria-label={`Chọn chuyến ${r.vessel_name}`} checked={selection.isSelected(r.id)} onChange={(e) => selection.toggle(r.id, e.target.checked)} />
@@ -158,7 +161,7 @@ export function SchedulesView({
                         <div className="op-actions">
                           <button
                             className="op-icon"
-                            aria-label={"Sửa chuyến " + r.vessel_name}
+                            aria-label={"Sửa chuyến " + r.vessel_name} data-tooltip="Sửa chuyến"
                             disabled={s.pending || r.status === "cancelled"}
                             onClick={() => s.edit(r)}
                           >
@@ -166,17 +169,17 @@ export function SchedulesView({
                           </button>
                           <button
                             className="op-icon"
-                            aria-label={"Hủy chuyến " + r.vessel_name}
+                            aria-label={"Hủy chuyến " + r.vessel_name} data-tooltip="Hủy chuyến"
                             disabled={s.pending || r.status === "cancelled"}
                             onClick={() => s.cancel(r)}
                           >
-                            <CalendarX2 size={16} color="#B3261E" />
+                            <CalendarX2 size={16} color="#143161" />
                           </button>
                         </div>
                       </td>
                     </tr>
                   ))}
-                  {!rows.length && (
+                  {!s.loading && !rows.length && (
                     <tr>
                       <td colSpan={10} className="op-empty">
                         Không có chuyến phù hợp.
@@ -185,13 +188,9 @@ export function SchedulesView({
                   )}
                 </tbody>
               </table>
+              {s.loading && <ListLoader label="Đang tải danh sách chuyến…" />}
             </div>
-            <div className="op-pagination"><Pagination page={s.list.page} pages={s.list.pages} pending={s.pending} onPageChange={page => s.refresh({ ...s.query, page: String(page) })} /></div>
-            {search && (
-              <p className="muted" style={{ padding: 12, fontSize: 12 }}>
-                Tìm kiếm trong trang kết quả hiện tại.
-              </p>
-            )}
+            <div className="op-pagination"><Pagination page={s.list.page} pages={s.list.pages} pending={s.pending} onPageChange={page => s.load({ ...s.query, page: String(page) })} /></div>
           </section>
         </div>
       </div>

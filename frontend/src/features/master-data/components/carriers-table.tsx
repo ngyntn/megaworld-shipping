@@ -47,10 +47,10 @@ export function CarriersTable({ rows, selection, pending, onToggle, onEdit }: Pr
             </td>
             <td>
               <div className="op-actions">
-                <button className="op-icon" aria-label={"Sửa " + c.code} onClick={() => onEdit(c)}>
+                <button className="op-icon" aria-label={"Sửa " + c.code} data-tooltip="Sửa" onClick={() => onEdit(c)}>
                   <Pencil size={16} />
                 </button>
-                <button className="op-icon" aria-label={"Đổi logo " + c.code} onClick={() => onEdit(c)}>
+                <button className="op-icon" aria-label={"Đổi logo " + c.code} data-tooltip="Đổi logo" onClick={() => onEdit(c)}>
                   <ImageIcon size={16} />
                 </button>
               </div>

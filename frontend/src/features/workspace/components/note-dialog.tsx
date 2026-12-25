@@ -53,7 +53,7 @@ function DeleteNote({ autosave, onPending }: { autosave: Autosave; onPending: (p
     run(() => deleteWorkspaceItem("workspace_notes", id), dismiss);
   }
   return (
-    <button type="button" className="confirm-close ws-note-delete" aria-label="Xóa ghi chú" title="Xóa ghi chú" disabled={pending} onClick={remove}>
+    <button type="button" className="confirm-close ws-note-delete" aria-label="Xóa ghi chú" data-tooltip="Xóa ghi chú" disabled={pending} onClick={remove}>
       <Trash2 size={17} />
     </button>
   );

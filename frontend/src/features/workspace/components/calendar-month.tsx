@@ -57,7 +57,7 @@ export function CalendarMonth({ tags, month, today, selected, byDay, onSelect, a
           >
             <b>{Number(day.slice(8))}</b>
             <span className="ws-dots" aria-hidden="true">
-              {items.slice(0, MAX_DOTS).map((e) => <i key={e.id} draggable title={e.title} onDragStart={event => onDragStart(e, event)} onDragEnd={onDragEnd} style={tagStyle(tags.find(t => t.id === e.tag))} className="ws-tag-dot" />)}
+              {items.slice(0, MAX_DOTS).map((e) => <i key={e.id} draggable data-tooltip={e.title} onDragStart={event => onDragStart(e, event)} onDragEnd={onDragEnd} style={tagStyle(tags.find(t => t.id === e.tag))} className="ws-tag-dot" />)}
             </span>
           </button>
         );

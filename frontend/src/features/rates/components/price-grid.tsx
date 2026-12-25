@@ -62,7 +62,7 @@ export function PriceGrid({
       </div>
       <div className="price-grid price-grid-heading">
         <span>Container</span>
-        <span>Giá gốc (từ sếp)</span>
+        <span>Giá gốc</span>
         <span>Lợi nhuận</span>
         <span>Giá bán (khách thấy)</span>
       </div>

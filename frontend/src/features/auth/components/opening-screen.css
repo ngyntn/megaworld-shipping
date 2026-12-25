@@ -1,0 +1,12 @@
+/* Opening screen after sign-in. Timings are twice as fast as the mockup, as requested. */
+.opening-screen { position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:48px 24px; background:rgba(6,32,76,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:#fff; text-align:center; transition:opacity .3s ease-out; }
+.opening-screen.is-leaving { opacity:0; pointer-events:none; }
+.opening-globe { width:220px; max-width:100%; }
+.opening-globe svg { display:block; width:100%; height:auto; aspect-ratio:5 / 4; }
+.opening-screen h1 { margin:0 0 6px; font-size:24px; font-weight:700; letter-spacing:-.01em; }
+.opening-screen p { margin:0; font-size:14px; color:#E3EEFB; }
+.opening-meridian { stroke-width:3.6px; vector-effect:non-scaling-stroke; animation:opening-meridian 2.4s cubic-bezier(.37,0,.63,1) infinite; }
+.opening-orbit { animation:opening-orbit .9s linear infinite; }
+@keyframes opening-meridian { from { transform:scaleX(-1); } to { transform:scaleX(1); } }
+@keyframes opening-orbit { from { stroke-dashoffset:0; } to { stroke-dashoffset:100; } }
+@media(prefers-reduced-motion:reduce) { .opening-meridian,.opening-orbit { animation:none; } }

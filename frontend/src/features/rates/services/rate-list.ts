@@ -5,6 +5,7 @@ import { RATE_PAGE_SIZE } from "@/lib/pagination";
 import { requireSession } from "@/features/auth/services/session";
 import { getCatalog } from "./catalog";
 import { vietnamToday } from "./queries";
+import { matchesKeyword } from "../search";
 import { groupRates, type GroupFields } from "../utils";
 import type { RateList, RateRecord } from "../types";
 import type { ExportRequest } from "@/features/excel-export/types";
@@ -15,7 +16,7 @@ const TABS = ["current", "soon", "expired", "history", "all"] as const;
 type Tab = (typeof TABS)[number];
 const day = (value: string) => String(value).slice(0, 10);
 
-/** Filters shared by every tab (POL/POD/carrier/search/month). */
+/** Filters shared by every tab (POL/POD/carrier/month). The keyword is matched afterwards, see matchesSearch. */
 function baseFilter(pb: PocketBase, params: Record<string, string | undefined>) {
   const conditions: string[] = [];
   for (const [key, field] of [
@@ -24,13 +25,6 @@ function baseFilter(pb: PocketBase, params: Record<string, string | undefined>) 
     ["carrier", "series.carrier"],
   ] as const)
     if (params[key]) conditions.push(pb.filter(`${field} = {:value}`, { value: params[key] }));
-  if (params.q?.trim())
-    conditions.push(
-      pb.filter(
-        "(series.carrier.code ~ {:q} || series.carrier.name ~ {:q} || series.route.pol.name ~ {:q} || series.route.pod.name ~ {:q})",
-        { q: params.q.trim().slice(0, 200) },
-      ),
-    );
   if (/^\d{4}-\d{2}$/.test(params.month || "")) {
     const [y, m] = params.month!.split("-").map(Number);
     const start = `${params.month}-01`;
@@ -57,6 +51,16 @@ function tabsOf(r: { is_current: boolean; valid_from: string; valid_to: string }
 
 type Line = GroupFields & { id: string };
 
+/** PocketBase cannot ignore Vietnamese accents, so the keyword is matched here. */
+function matchesSearch(series: RecordModel | undefined, keyword: string) {
+  const carrier = series?.expand?.carrier;
+  const route = series?.expand?.route?.expand;
+  return matchesKeyword(
+    [carrier?.code, carrier?.name, ...[route?.pol, route?.pod].flatMap((port) => [port?.name, port?.code, port?.unlocode])],
+    keyword.slice(0, 200),
+  );
+}
+
 /** Tab counts, pages and the table rows are all in "dòng giá" (grouped rows), not container lines. */
 export async function getRates(params: Record<string, string | undefined>, exporting?: ExportRequest): Promise<RateList> {
   const { pb } = await requireSession();
@@ -70,9 +74,11 @@ export async function getRates(params: Record<string, string | undefined>, expor
     pb.collection("rate_versions").getFullList({
       filter: baseFilter(pb, params),
       sort: "-created,-revision,id",
-      expand: "series",
+      expand: "series,series.carrier,series.route.pol,series.route.pod",
       fields:
-        "id,is_current,revision,valid_from,valid_to,surcharges,trade_term,local_charges,public_note,cargo_type,transit_days,service_type,expand.series.route,expand.series.carrier",
+        "id,is_current,revision,valid_from,valid_to,surcharges,trade_term,local_charges,public_note,cargo_type,transit_days,service_type,expand.series.route,expand.series.carrier,"
+        + "expand.series.expand.carrier.code,expand.series.expand.carrier.name,"
+        + ["pol", "pod"].flatMap((end) => ["name", "code", "unlocode"].map((key) => `expand.series.expand.route.expand.${end}.${key}`)).join(","),
       requestKey: null,
     }),
     pb.collection("rate_costs").getFullList({ fields: "rate_version,cost_price_cents,margin_cents,internal_note", requestKey: null }),
@@ -85,7 +91,7 @@ export async function getRates(params: Record<string, string | undefined>, expor
     list.push(String(link.schedule));
     schedulesOf.set(String(link.rate_version), list);
   }
-  const lines: Line[] = versions.map((r) => ({
+  const lines: Line[] = versions.filter((r) => matchesSearch(r.expand?.series, params.q || "")).map((r) => ({
     id: r.id,
     route: String(r.expand?.series?.route ?? ""),
     carrier: String(r.expand?.series?.carrier ?? ""),
@@ -113,7 +119,7 @@ export async function getRates(params: Record<string, string | undefined>, expor
     for (const t of tabs) counts[t]++;
     if (tabs.includes(tab)) inTab.push(row);
   }
-  const pageSize = tab === "all" ? 9 : RATE_PAGE_SIZE;
+  const pageSize = RATE_PAGE_SIZE;
   const pages = Math.max(1, Math.ceil(inTab.length / pageSize));
   const page = Math.min(pages, Math.max(1, Number.parseInt(params.page || "1", 10) || 1));
   const pageLines = (exporting ? exportRows(inTab, exporting) : inTab.slice((page - 1) * pageSize, page * pageSize)).flat();

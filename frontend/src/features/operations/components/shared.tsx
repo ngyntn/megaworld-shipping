@@ -1,12 +1,16 @@
+import { StaffAvatar } from "@/components/layout/staff-avatar";
 import { Search } from "lucide-react";
 export function ModuleHeader({
   name,
   placeholder,
   onSearch,
+  searchOnEnter,
 }: {
   name: string;
   placeholder?: string;
   onSearch?: (q: string) => void;
+  /** Search only when Enter is pressed (or the box is cleared), for searches that hit the server. */
+  searchOnEnter?: boolean;
 }) {
   return (
     <header className="admin-header">
@@ -17,21 +21,19 @@ export function ModuleHeader({
             type="search"
             aria-label="Tìm kiếm"
             placeholder={placeholder}
-            onChange={(e) => onSearch?.(e.target.value)}
+            onChange={(e) => {
+              if (!searchOnEnter || !e.target.value) onSearch?.(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (searchOnEnter && e.key === "Enter" && !e.nativeEvent.isComposing) onSearch?.(e.currentTarget.value);
+            }}
           />
         </label>
       ) : (
         <div style={{ flex: 1 }} />
       )}
       <div className="staff-profile">
-        <span className="avatar">
-          {name
-            .split(" ")
-            .filter(Boolean)
-            .slice(-2)
-            .map((n) => n[0])
-            .join("")}
-        </span>
+        <StaffAvatar name={name} />
         <span>
           <b>{name}</b>
           <small>Admin</small>

@@ -1,0 +1,21 @@
+/* Shared tooltip — components/ui/tooltip-provider.tsx */
+.ui-tooltip {
+  position:fixed;
+  inset:auto;
+  margin:0;
+  max-width:260px;
+  padding:6px 10px;
+  border:0;
+  border-radius:7px;
+  background:#06204C;
+  color:#fff;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.4;
+  box-shadow:0 6px 18px rgba(6,32,76,.28);
+  pointer-events:none;
+  overflow:visible;
+  animation:ui-tooltip-in .12s ease-out
+}
+@keyframes ui-tooltip-in { from { opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .ui-tooltip { animation:none; } }

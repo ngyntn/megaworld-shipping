@@ -50,7 +50,8 @@ export function useSchedules(
   const [pol, setPol] = useState(""),
     [pod, setPod] = useState(""),
     [query, setQuery] = useState<Record<string, string>>({}),
-    [pending, start] = useTransition();
+    [pending, start] = useTransition(),
+    [loading, setLoading] = useState(false);
   const toast = useToast();
   const confirm = useConfirm();
   const setError = (message: string) => { if (message) toast(message, "error"); };
@@ -62,9 +63,15 @@ export function useSchedules(
     start(async () => {
       const result = await loadSchedules(next);
       if (n !== request.current) return;
+      setLoading(false);
       if (result.data) setList(result.data);
       setError(result.error || "");
     });
+  }
+  /** A reload the user asked for (search, filter, paging) swaps the rows for the loader. */
+  function load(next: Record<string, string>) {
+    setLoading(true);
+    refresh(next);
   }
   function edit(s: Schedule) {
     setEditing(s.id);
@@ -142,6 +149,8 @@ export function useSchedules(
     pod,
     setPod,
     pending,
+    loading,
+    load,
     refresh,
     query,
     edit,
@@ -152,7 +161,7 @@ export function useSchedules(
       const next: Record<string, string> = { ...query, page: "1" };
       if (value) next[key] = value;
       else delete next[key];
-      refresh(next);
+      load(next);
     },
     filterMonth: (value: string) => {
       const next: Record<string, string> = { ...query, page: "1" };
@@ -162,7 +171,7 @@ export function useSchedules(
         next.from = `${value}-01`;
         next.to = `${value}-${new Date(Number(value.slice(0, 4)), Number(value.slice(5)), 0).getDate()}`;
       }
-      refresh(next);
+      load(next);
     },
   };
 }

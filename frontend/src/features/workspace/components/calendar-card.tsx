@@ -24,7 +24,7 @@ export function CalendarCard({ month, today, events, tags }: Props) {
           <Link className="ws-nav" href={`?month=${shiftMonth(month, -1)}`} scroll={false} aria-label="Tháng trước"><ChevronLeft size={18} /></Link>
           <strong>{monthTitle(month)}</strong>
           <Link className="ws-nav" href={`?month=${shiftMonth(month, 1)}`} scroll={false} aria-label="Tháng sau"><ChevronRight size={18} /></Link>
-          <button type="button" className="btn ws-add" onClick={calendar.create}><Plus size={16} />Thêm ghi chú</button>
+          <button type="button" className="btn ws-add" onClick={calendar.create}><Plus size={16} />Thêm lịch</button>
         </div>
       </header>
       <CalendarMonth tags={tags} month={month} today={today} selected={calendar.selected} byDay={calendar.byDay} onSelect={calendar.select}

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ArrowDownToLine, Eraser } from "lucide-react";
+import { ArrowDownToLine, Eraser, X } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-provider";
 import { useToast } from "@/components/feedback/toast-provider";
 import { useModalDismiss } from "@/components/ui/modal-context";
@@ -42,11 +42,14 @@ export function WhiteboardDialog({ dragProps }: Props) {
       <header className="whiteboard-header" {...dragProps}>
         <h1 id="whiteboard-title">Bảng trắng</h1>
         <div className="whiteboard-actions">
-          <button type="button" className="wb-icon-btn" aria-label="Lưu thành ghi chú" title="Lưu thành ghi chú" onClick={saveAsNote}>
+          <button type="button" className="wb-icon-btn" aria-label="Lưu thành ghi chú" data-tooltip="Lưu thành ghi chú" onClick={saveAsNote}>
             <ArrowDownToLine size={19} />
           </button>
-          <button type="button" className="wb-icon-btn" aria-label="Tạo bảng mới" title="Tạo bảng mới" onClick={startNew}>
+          <button type="button" className="wb-icon-btn" aria-label="Tạo bảng mới" data-tooltip="Tạo bảng mới" onClick={startNew}>
             <Eraser size={19} />
+          </button>
+          <button type="button" className="wb-icon-btn" aria-label="Đóng bảng trắng" data-tooltip="Đóng (Esc)" onClick={dismiss}>
+            <X size={19} />
           </button>
         </div>
       </header>

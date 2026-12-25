@@ -11,7 +11,7 @@
   
 :root {
   color:#0F1E36;
-  background:#EEF4FB;
+  background:#fff;
   font-family:Inter,system-ui,sans-serif;
   font-synthesis:none
 }
@@ -31,11 +31,11 @@ button {
   cursor:pointer
 }
 a {
-  color:#1E5FC2;
+  color:#005BA6;
   text-decoration:none
 }
 a:hover {
-  color:#0B3A75;
+  color:#143161;
   text-decoration:underline
 }
 button:disabled {
@@ -43,8 +43,16 @@ button:disabled {
   opacity:.65
 }
 :focus-visible {
-  outline:2px solid #1E5FC2;
-  outline-offset:3px
+  outline:1px solid #005BA6;
+  outline-offset:2px
+}
+/* One focus style for every text field: a 1px blue border, no ring. */
+input:not([type="checkbox"]):not([type="radio"]):focus,textarea:focus,select:focus {
+  outline:none;
+  border-color:#005BA6
+}
+.header-search:focus-within {
+  border-color:#005BA6
 }
 h1,h2,p {
   margin:0
@@ -54,11 +62,11 @@ h1,h2,p {
   align-items:center;
   justify-content:center;
   gap:8px;
-  min-height:44px;
+  min-height:38px;
   padding:0 18px;
   border-radius:8px;
   border:0;
-  background:#0B3A75;
+  background:#143161;
   color:#fff;
   font-size:14px;
   font-weight:600;
@@ -66,7 +74,7 @@ h1,h2,p {
   text-decoration:none
 }
 .btn:hover {
-  background:#082C5A;
+  background:#0E2448;
   color:#fff;
   text-decoration:none
 }
@@ -74,7 +82,7 @@ h1,h2,p {
   padding:0 16px;
   border:1px solid #CFDBEA;
   background:#fff;
-  color:#0B3A75
+  color:#143161
 }
 .btn2:hover {
   background:#F5F8FC;
@@ -83,7 +91,8 @@ h1,h2,p {
 .card {
   background:#fff;
   border:1px solid #DCE6F2;
-  border-radius:12px
+  border-radius:12px;
+  box-shadow:0 6px 20px rgba(20,49,97,.10),0 1px 4px rgba(20,49,97,.06)
 }
 .muted,small {
   color:#5B6B82
@@ -110,71 +119,14 @@ h1,h2,p {
   display:flex;
   flex-wrap:wrap
 }
-.login-brand {
-  flex:1 1 520px;
-  min-width:0;
-  background:#0A2B5C;
-  color:#fff;
-  padding:56px 64px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:28px;
-  position:relative;
-  overflow:hidden
-}
-.ship-background {
-  position:absolute;
-  right:-40px;
-  bottom:40px;
-  max-width:none
-}
-.login-wordmark {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  position:relative;
-  font-size:20px;
-  font-weight:700
-}
-.login-intro {
-  position:relative;
-  max-width:560px
-}
-.login-intro h1 {
-  font-size:44px;
-  line-height:1.15;
-  font-weight:700
-}
-.login-intro p {
-  margin-top:16px;
-  font-size:18px;
-  color:#C6D5EB;
-  line-height:normal
-}
-.login-features {
-  display:flex;
-  flex-wrap:wrap;
-  gap:36px;
-  position:relative
-}
-.login-features>div {
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  font-size:14px;
-  color:#DDE7F5
-}
-.login-features svg {
-  color:#fff
-}
 .login-form-section {
-  flex:1 1 420px;
+  flex:1 1 max(440px,30%);
   min-width:0;
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:40px 20px
+  padding:40px 20px;
+  background:#fff
 }
 .login-form {
   width:100%;
@@ -182,6 +134,7 @@ h1,h2,p {
   background:#fff;
   border:1px solid #DCE6F2;
   border-radius:14px;
+  box-shadow:0 12px 32px rgba(20,49,97,.12),0 2px 8px rgba(20,49,97,.06);
   padding:36px 32px;
   display:flex;
   flex-direction:column;
@@ -194,12 +147,18 @@ h1,h2,p {
   align-items:center;
   gap:8px;
   margin-bottom:6px;
-  color:#0B3A75
+  color:#143161
+}
+.login-form-logo {
+  width:64px;
+  max-width:100%;
+  height:auto;
+  margin-bottom:8px
 }
 .login-heading h2 {
   font-size:22px;
   font-weight:700;
-  color:#0A2B5C
+  color:#143161
 }
 .login-heading p {
   font-size:14px;
@@ -224,8 +183,7 @@ h1,h2,p {
   background:#fff
 }
 .input-wrap:focus-within {
-  border-color:#1E5FC2;
-  box-shadow:0 0 0 2px #EAF1FB
+  border-color:#005BA6
 }
 .input-wrap svg {
   color:#5B6B82;
@@ -241,12 +199,19 @@ h1,h2,p {
   background:transparent;
   min-width:0
 }
+/* Keep autofilled values on the field's white instead of the browser's blue tint */
+.input-wrap input:-webkit-autofill {
+  -webkit-box-shadow:0 0 0 1000px #fff inset;
+  -webkit-text-fill-color:#0F1E36;
+  caret-color:#0F1E36;
+  transition:background-color 9999s ease-out
+}
 .input-wrap button {
   border:0;
   background:none;
   font-size:12.5px;
   font-weight:600;
-  color:#1E5FC2;
+  color:#005BA6;
   min-height:40px
 }
 .login-options {
@@ -265,7 +230,7 @@ h1,h2,p {
 .text-link {
   border:0;
   background:none;
-  color:#1E5FC2;
+  color:#005BA6;
   padding:0
 }
 .text-link:hover {
@@ -292,7 +257,7 @@ h1,h2,p {
   padding:10px 12px;
   border-radius:6px;
   background:#EAF1FB;
-  color:#0B3A75
+  color:#143161
 }
 .error-message {
   background:#FDECEC;
@@ -300,21 +265,7 @@ h1,h2,p {
 }
 
 @media(max-width:600px) {
-  .login-brand {
-  padding:36px 24px;
-  gap:22px
-}
-.login-intro h1 {
-  font-size:32px
-}
-.login-intro p {
-  font-size:16px
-}
-.ship-background {
-  opacity:.5;
-  bottom:-60px
-}
-.login-form-section {
+  .login-form-section {
   padding:24px 16px
 }
 .login-form {
@@ -327,7 +278,7 @@ h1,h2,p {
 .ui-checkbox {
   flex:none;
   margin:0;
-  accent-color:#0B3A75;
+  accent-color:#143161;
   cursor:pointer
 }
 .ui-checkbox-md { width:18px; height:18px }

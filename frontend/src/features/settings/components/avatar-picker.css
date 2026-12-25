@@ -1,0 +1,10 @@
+.avatar-picker { position:relative; flex:none; }
+.avatar-picker[aria-busy="true"] { opacity:.6; }
+.avatar-picker label { position:relative; display:block; border-radius:50%; cursor:pointer; }
+.avatar-picker input { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.avatar-picker label:has(input:focus-visible) { outline:1px solid #005BA6; outline-offset:3px; }
+.avatar-picker-badge { position:absolute; right:-2px; bottom:-2px; display:grid; place-items:center; width:24px; height:24px; border:2px solid #fff; border-radius:50%; background:#eef4fc; color:#143161; }
+/* The × appears over the picture on hover or keyboard focus; touch screens have no hover, so it stays. */
+.avatar-picker-remove { position:absolute; top:-2px; right:-2px; display:grid; place-items:center; width:22px; height:22px; padding:0; border:2px solid #fff; border-radius:50%; background:#143161; color:#fff; cursor:pointer; opacity:0; transition:opacity .12s ease-out; }
+.avatar-picker:hover .avatar-picker-remove,.avatar-picker:focus-within .avatar-picker-remove { opacity:1; }
+@media(hover:none) { .avatar-picker-remove { opacity:1; } }

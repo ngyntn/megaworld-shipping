@@ -8,7 +8,7 @@ export function HibernateButton() {
   const state = useHibernate();
   return (
     <>
-      <button type="button" className="nav" onClick={state.lock}>
+      <button type="button" className="nav" data-tooltip="Ngủ đông" data-tooltip-mini data-tooltip-side="right" onClick={state.lock}>
         <Moon size={18} />
         Ngủ đông
       </button>

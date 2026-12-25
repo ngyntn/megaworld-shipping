@@ -77,6 +77,8 @@ export async function saveCatalog(
       )
         throw Error("Logo phải là PNG, JPEG hoặc WebP, tối đa 200 KB.");
       data.set("logo", logo);
+    } else if (kind === "carriers" && form.get("remove_logo") === "1") {
+      data.set("logo", ""); // PocketBase deletes the file; the UI falls back to the default badge.
     }
     if (id) await pb.collection(kind).update(id, data);
     else {

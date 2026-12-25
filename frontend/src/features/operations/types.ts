@@ -66,6 +66,7 @@ export type AccountData = {
   phone: string;
   job_title: string;
   created: string;
+  last_login: string;
   storefront: {
     id: string;
     slug: string;

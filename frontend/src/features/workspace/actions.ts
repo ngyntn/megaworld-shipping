@@ -40,7 +40,7 @@ export async function moveEvent(id: string, day: string): Promise<Result> {
     checkId(id);
     if (typeof day !== "string" || !isDay(day)) throw new Error("Chọn ngày hợp lệ.");
     await pb.collection("workspace_events").update(id, { day });
-    return { success: "Đã chuyển ngày ghi chú." };
+    return { success: "Đã chuyển ngày lịch làm việc." };
   } catch (e) { return operationError(e); }
 }
 
