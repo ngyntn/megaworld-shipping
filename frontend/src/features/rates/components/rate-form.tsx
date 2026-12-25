@@ -44,12 +44,7 @@ export function RateForm({
           className="rate-editor-form"
           onSubmit={(e) => {
             e.preventDefault();
-            const submitter = (e.nativeEvent as SubmitEvent)
-              .submitter as HTMLButtonElement;
-            state.submit(
-              new FormData(e.currentTarget),
-              submitter?.value === "again",
-            );
+            state.submit(new FormData(e.currentTarget));
           }}
         >
           <div className="rate-editor-body">
@@ -163,23 +158,7 @@ export function RateForm({
               Hủy
             </ModalClose>
             <button
-              className="btn2"
-              name="intent"
-              value="again"
-              disabled={
-                state.pending ||
-                state.loading ||
-                state.conflict ||
-                !state.route ||
-                !state.carrier
-              }
-            >
-              Lưu &amp; nhân bản tiếp
-            </button>
-            <button
               className="btn"
-              name="intent"
-              value="save"
               disabled={
                 state.pending ||
                 state.loading ||

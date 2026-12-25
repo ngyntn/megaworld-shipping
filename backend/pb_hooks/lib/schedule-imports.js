@@ -15,7 +15,8 @@ function routeFor(tx, owner, input, cache) {
   return (cache[key] = route.id);
 }
 function preview(app, owner, body) {
-  const rows = require(__hooks + "/lib/excel.js").read(body);
+  const sheet = require(__hooks + "/lib/import-sheet.js");
+  const rows = sheet.source(body, schema.HEADERS);
   if (!rows.length) throw new BadRequestError("Workbook is empty.");
   const headers = schema.headers(rows[0].values);
   const payload = [], errors = [], items = [], seen = new Set();
@@ -34,7 +35,7 @@ function preview(app, owner, body) {
     total_rows: rows.length - 1, valid_rows: payload.length, imported_rows: 0, errors, payload, results: [] });
   app.save(job);
   return { id: job.id, status: job.getString("status"), total_rows: rows.length - 1, valid_rows: payload.length,
-    new_rows: items.filter((row) => row.action === "new").length, update_rows: items.filter((row) => row.action === "update").length, errors, items };
+    new_rows: items.filter((row) => row.action === "new").length, update_rows: items.filter((row) => row.action === "update").length, errors, items, rows: sheet.cells(rows, headers) };
 }
 function commit(app, owner, id, body) {
   const v = require(__hooks + "/lib/validation.js");
@@ -63,9 +64,7 @@ function commit(app, owner, id, body) {
   return result;
 }
 function template(event) {
-  const v = require(__hooks + "/lib/validation.js");
-  const start = new Date(v.today() + "T00:00:00Z"), end = new Date(start.getTime() + 18 * 86400000);
-  return require(__hooks + "/lib/excel.js").download(event, "schedules-import-template.xlsx", [schema.HEADERS,
-    ["ONE", "CAT_LAI", "USLAX", "ONE MAJESTY", "123E", start.toISOString().slice(0, 10), end.toISOString().slice(0, 10), "direct", "", ""]]);
+  const rows = require(__hooks + "/lib/schedule-import-sample.js").rows(event.app, event.auth.id);
+  return require(__hooks + "/lib/excel.js").download(event, "schedules-import-template.xlsx", [schema.titles(), ...rows]);
 }
 module.exports = { preview, commit, template };

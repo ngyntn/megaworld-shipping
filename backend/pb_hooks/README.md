@@ -2,7 +2,8 @@
 
 - `01_production.pb.js`: backup cron, rate limit, proxy trust và log settings khi PB_ENV=production.
 - `10_security.pb.js`: kiểm tra owner, quan hệ và ngày; giới hạn sửa tài khoản; trạng thái validity; khóa realtime cho ứng dụng.
-- `20_rates.pb.js`: API lưu giá bằng transaction và chuẩn bị nhân bản.
+- `15_search.pb.js`: ghi cột tìm kiếm không dấu `search_text` khi lưu cảng, hãng, lịch tàu (`lib/text-search.js`).
+- `20_rates.pb.js`: API lưu giá bằng transaction, chuẩn bị nhân bản, danh sách và dữ liệu xuất Excel (`lib/rates-list.js`).
 - `30_public.pb.js`: API storefront, giá hiện hành và lịch sử qua danh sách trường công khai cho phép.
 - `40_operations.pb.js`: quản lý lịch tàu, dashboard và import Excel cho nhân viên.
 - `50_discovery.pb.js`: danh mục, lọc lịch tàu, so sánh, tải Excel lịch tàu và ghi nhận lượt tra.

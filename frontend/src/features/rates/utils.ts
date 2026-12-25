@@ -1,7 +1,7 @@
 /**
  * A "dòng giá" (price row) groups the container lines (20GP/40GP/40HC…) saved together:
  * same route, carrier, validity, revision state, charges, notes and linked schedules.
- * Shared by the server (counting/paging rows) and the table (rendering rows).
+ * The backend counts and pages by the same fields: keep GROUP in backend/pb_hooks/lib/rates-list.js in step.
  */
 export type GroupFields = {
   route: string;

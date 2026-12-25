@@ -9,6 +9,7 @@ from test_rates import check_rates
 from test_operations import check_operations
 from test_workspace import check_workspace
 from test_workbook import check_workbook
+from test_search import check_search
 from test_seed import check_seed
 from test_restore import check_restore
 from test_production import check_production
@@ -20,6 +21,7 @@ def main():
         fixtures = check_access(backend)
         check_rates(backend, fixtures)
         check_operations(backend)
+        check_search(backend)
         check_workspace(backend)
         check_seed(backend)
         check_restore(backend)

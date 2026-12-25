@@ -37,7 +37,7 @@ function save(app, owner, body, id) {
   return result;
 }
 function list(app, owner, query, publicOnly, exportAll) {
-  const options = q.paging(query, ["route", "carrier", "pol", "pod", "from", "to", "status"]);
+  const options = q.paging(query, ["route", "carrier", "pol", "pod", "from", "to", "status", ...(publicOnly ? [] : ["q"])]);
   const params = { owner, limit: exportAll ? 5001 : options.size + 1, offset: exportAll ? 0 : options.offset };
   let filter = q.filters(query, "s", params);
   for (const key of ["from", "to"]) if (query[key]) {
@@ -47,6 +47,11 @@ function list(app, owner, query, publicOnly, exportAll) {
   if (query.status && !["scheduled", "cancelled"].includes(query.status)) throw new BadRequestError("Invalid status.");
   if (publicOnly && query.status === "cancelled") throw new BadRequestError("Cancelled schedules are private.");
   if (publicOnly || query.status) { params.status = publicOnly ? "scheduled" : query.status; filter += " AND s.status = {:status}"; }
+  const search = require(__hooks + "/lib/text-search.js");
+  if (search.bind(query.q, params)) {
+    // One phrase, so "ONE MAJESTY 123E" or "Cát Lái Los Angeles" also match.
+    filter += " AND " + search.contains(`(s.search_text || ' ' || ${search.label("pol")} || ' ' || ${search.label("pod")} || ' ' || ${search.label("c")})`);
+  }
   const records = q.rows(app, "SELECT s.id FROM schedules s " + q.joins + " WHERE s.owner = {:owner}" + filter + " ORDER BY s.etd, s.id LIMIT {:limit} OFFSET {:offset}", params);
   if (exportAll && records.length > 5000) throw new BadRequestError("Narrow filters to export at most 5000 schedules.");
   const transform = (row) => project(app, owner, app.findRecordById("schedules", row.id));

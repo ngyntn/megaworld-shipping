@@ -82,6 +82,8 @@ export type TargetState = {
   revisions: Record<string, number>;
   prices: Record<string, number>;
 };
+import type { ImportRow } from "@/types/import";
+export type { ImportRow };
 export type ImportPreview = {
   id: string;
   status: string;
@@ -90,12 +92,11 @@ export type ImportPreview = {
   new_rows: number;
   replacement_rows: number;
   errors: { row: number; message: string }[];
+  /** Cell text of every data row, keyed by workbook header; the review table edits these. */
+  rows: ImportRow[];
   items: {
     row: number;
     action: string;
-    carrier: string;
-    route: string;
-    container_type: string;
     cost_price_cents: number;
     margin_cents: number;
     sell_price_cents: number;

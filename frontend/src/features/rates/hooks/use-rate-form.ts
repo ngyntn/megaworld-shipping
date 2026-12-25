@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { useModalDismiss } from "@/components/ui/modal-context";
-import { useRateModals } from "./use-rate-modals";
 import { loadTarget, saveRate } from "../actions";
 import { useToast } from "@/components/feedback/toast-provider";
 import { usdToCents } from "../schemas/rate-input";
@@ -17,8 +16,7 @@ export function useRateForm(
   baseline: TargetState,
 ) {
   const [pending, startTransition] = useTransition();
-  const dismiss = useModalDismiss(),
-    modals = useRateModals();
+  const dismiss = useModalDismiss();
   const [route, setRoute] = useState(initial.route),
     [carrier, setCarrier] = useState(initial.carrier);
   const [target, setTarget] = useState(baseline),
@@ -76,7 +74,7 @@ export function useRateForm(
     catalog.defaultMargin;
   const effectiveMargin =
     mode === "default" ? catalog.defaultMargin : routeMargin;
-  function submit(form: FormData, again: boolean) {
+  function submit(form: FormData) {
     setError("");
     if (loading || targetKey !== `${route}/${carrier}` || conflict) return;
     let input: RateInput;
@@ -131,13 +129,8 @@ export function useRateForm(
         setConflict(!!result.conflict);
         return;
       }
-      if (again) {
-        toast("Đã lưu giá. Bạn có thể tiếp tục nhân bản.");
-        modals.open({ kind: "editor", id: result.data!.id, duplicate: true });
-      } else {
-        toast("Đã lưu giá thành công.");
-        dismiss();
-      }
+      toast("Đã lưu giá thành công.");
+      dismiss();
     });
   }
   return {

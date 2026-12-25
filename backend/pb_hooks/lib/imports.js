@@ -2,7 +2,8 @@ const sec = require(__hooks + "/lib/security.js");
 const rates = require(__hooks + "/lib/rates-save.js");
 const schema = require(__hooks + "/lib/import-rows.js");
 function preview(app, owner, body) {
-  const rows = require(__hooks + "/lib/excel.js").read(body);
+  const sheet = require(__hooks + "/lib/import-sheet.js");
+  const rows = sheet.source(body, schema.COLUMNS);
   const headers = schema.headers(rows[0].values);
   const payload = [], errors = [], items = [], seen = new Set();
   for (const row of rows.slice(1)) {
@@ -21,7 +22,7 @@ function preview(app, owner, body) {
     total_rows: rows.length - 1, valid_rows: payload.length, imported_rows: 0, errors, payload, results: [] });
   app.save(job);
   return { id: job.id, status: job.getString("status"), total_rows: rows.length - 1, valid_rows: payload.length,
-    new_rows: items.filter((row) => row.action === "new").length, replacement_rows: items.filter((row) => row.action === "replace").length, errors, items };
+    new_rows: items.filter((row) => row.action === "new").length, replacement_rows: items.filter((row) => row.action === "replace").length, errors, items, rows: sheet.cells(rows, headers) };
 }
 function commit(app, owner, id, body) {
   const v = require(__hooks + "/lib/validation.js");
@@ -43,8 +44,7 @@ function commit(app, owner, id, body) {
   return result;
 }
 function template(event) {
-  const v = require(__hooks + "/lib/validation.js");
-  return require(__hooks + "/lib/excel.js").download(event, "rates-import-template.xlsx", [schema.HEADERS,
-    ["ONE", "CAT_LAI", "USLAX", "40HC", "1900.50", "row", "150", v.today(), v.today(), "direct", "18", "", "", "", ""]]);
+  const rows = require(__hooks + "/lib/import-sample.js").rows(event.app, event.auth.id);
+  return require(__hooks + "/lib/excel.js").download(event, "rates-import-template.xlsx", [schema.titles(), ...rows]);
 }
 module.exports = { preview, commit, template };

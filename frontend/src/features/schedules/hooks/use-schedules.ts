@@ -42,10 +42,7 @@ export function useSchedules(
   catalog: OperationsCatalog,
 ) {
   const [list, setList] = useState(initial),
-    [input, setInput] = useState({
-      ...emptySchedule,
-      carrier: catalog.carriers.find((c) => c.active)?.id || "",
-    }),
+    [input, setInput] = useState(emptySchedule),
     [editing, setEditing] = useState("");
   const [pol, setPol] = useState(""),
     [pod, setPod] = useState(""),
@@ -84,14 +81,11 @@ export function useSchedules(
   }
   function reset() {
     setEditing("");
-    setInput({
-      ...emptySchedule,
-      carrier: catalog.carriers.find((c) => c.active)?.id || "",
-    });
+    setInput(emptySchedule);
     setPol("");
     setPod("");
   }
-  function save(another: boolean) {
+  function save() {
     start(async () => {
       setError("");
       setSuccess("");
@@ -116,11 +110,7 @@ export function useSchedules(
         return;
       }
       setSuccess("Đã lưu chuyến tàu.");
-      if (another) reset();
-      else if (result.data) {
-        setEditing(result.data.id);
-        setInput(scheduleInput(result.data));
-      }
+      reset();
       refresh();
     });
   }

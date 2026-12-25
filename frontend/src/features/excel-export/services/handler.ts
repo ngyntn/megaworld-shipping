@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ClientResponseError } from "pocketbase";
 import { getSession } from "@/features/auth/services/session";
-import { getRates } from "@/features/rates/services/rate-list";
+import { getExportRates } from "@/features/rates/services/rate-list";
 import { vietnamToday } from "@/features/rates/services/queries";
 import { ExportError, parseExportRequest } from "../schemas/export-request";
 import { buildQuotationWorkbook } from "../workbook/quotation";
@@ -20,9 +20,9 @@ export async function handleExcelExport(request: Request, kind: ExportKind) {
     const today = vietnamToday();
     let file: Uint8Array;
     if (kind === "rates") {
-      const rates = await getRates(body.filters, body);
-      if (!rates.items.length) throw new ExportError("Không có báo giá phù hợp để xuất.");
-      file = buildQuotationWorkbook(template, rates.items, body.details, today);
+      const rates = await getExportRates(body);
+      if (!rates.length) throw new ExportError("Không có báo giá phù hợp để xuất.");
+      file = buildQuotationWorkbook(template, rates, body.details, today);
     } else {
       const rows = await getExportSchedules(body);
       if (!rows.length) throw new ExportError("Không có lịch tàu phù hợp để xuất.");
@@ -35,6 +35,7 @@ export async function handleExcelExport(request: Request, kind: ExportKind) {
   } catch (error) {
     if (error instanceof ExportError) return Response.json({ error: error.message }, { status: error.status, headers });
     if (error instanceof ClientResponseError && [400, 401, 403].includes(error.status)) return Response.json({ error: "Không thể xuất dữ liệu. Hãy kiểm tra bộ lọc và quyền truy cập." }, { status: error.status, headers });
+    if (error instanceof ClientResponseError && error.status === 409) return Response.json({ error: "Dữ liệu vừa thay đổi. Hãy tải lại danh sách rồi xuất lại." }, { status: 409, headers });
     console.error("Excel export failed", error);
     return Response.json({ error: "Không thể tạo file Excel. Vui lòng thử lại." }, { status: 500, headers });
   }

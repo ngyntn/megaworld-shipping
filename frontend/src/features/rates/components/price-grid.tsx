@@ -110,16 +110,6 @@ export function PriceGrid({
           </div>
         );
       })}
-      <div className="price-grid unsupported-container">
-        <b>45HC</b>
-        <span>—</span>
-        <span>—</span>
-        <output>—</output>
-      </div>
-      <p className="form-hint">
-        Để trống giá gốc để giữ nguyên giá hiện có; container chưa có giá sẽ
-        hiển thị “—”. 45HC chưa được hỗ trợ.
-      </p>
       {mode !== "row" && (
         <p className="form-hint">
           Lãi lấy từ cấu hình{" "}

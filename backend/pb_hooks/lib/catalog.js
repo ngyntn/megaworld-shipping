@@ -12,4 +12,10 @@ function list(app, owner, type, query) {
     return item;
   });
 }
-module.exports = { list };
+/** Number of price series per carrier id; carriers without prices are omitted. */
+function rateCounts(app, owner) {
+  const counts = {};
+  for (const row of q.rows(app, "SELECT carrier, COUNT(*) AS total FROM rate_series WHERE owner = {:owner} GROUP BY carrier", { owner }, { carrier: "", total: 0 })) counts[row.carrier] = row.total;
+  return { counts };
+}
+module.exports = { list, rateCounts };

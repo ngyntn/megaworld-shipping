@@ -6,6 +6,7 @@ export type ScheduleImportPreview = {
   new_rows: number;
   update_rows: number;
   errors: { row: number; message: string }[];
+  rows: import("@/types/import").ImportRow[];
   items: {
     row: number;
     action: "new" | "update";

@@ -40,6 +40,10 @@ Quy tắc áp dụng: [business-rules.md](business-rules.md).
 Hook bước sau cần validate và tự tạo snapshot; không nhận JSON tùy ý từ khách.
 `import_jobs.errors` có thể chứa giá gốc từ dòng lỗi nên luôn thuộc phạm vi riêng.
 
+`ports`, `carriers`, `schedules` có cột ẩn `search_text` (chữ thường, không dấu) do hook `15_search.pb.js` tự ghi
+khi tạo/sửa; client không đọc hoặc ghi được. Không sao chép sang bảng giá, nên đổi tên cảng/hãng là tìm được ngay.
+Khi sửa trực tiếp bằng SQL phải tự cập nhật cột này.
+
 ## Quan hệ chính
 
 ```mermaid
@@ -99,6 +103,7 @@ Không tạo view SQL join giá bán với bảng giá gốc để công khai.
 | `1793740805_operations_api.js` | Revision lịch tàu, payload/results và số dòng hợp lệ của import |
 | `1793740806_workspace.js` | workspace_events, workspace_notes, saved_quotes (rules owner, cho phép xóa) |
 | `1793740807_note_kinds.js` | Ghi chú: đổi color thành kind (chuyển dữ liệu), cho phép tiêu đề trống |
+| `1793740813_search_text.js` | Cột ẩn search_text cho ports, carriers, schedules (điền dữ liệu cũ); index lịch tàu theo owner + ETD |
 
 Mỗi migration chạy trong transaction. Có hàm down theo thứ tự ngược dependency.
 **Down xóa collection và dữ liệu**; chỉ dùng thử trên database kiểm thử trống hoặc bản sao.

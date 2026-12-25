@@ -196,7 +196,7 @@ export function SchedulesView({
       </div>
       {importing && (
         <ModalSurface className="import-backdrop" label="Import Excel" onClosed={() => setImporting(false)}>
-          <ScheduleImportDialog onImported={() => s.refresh(s.query)} />
+          <ScheduleImportDialog catalog={catalog} onImported={() => s.refresh(s.query)} />
         </ModalSurface>
       )}
     </>

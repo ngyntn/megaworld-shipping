@@ -110,6 +110,25 @@ Trả payload tương thích API lưu, chứa cost/margin/internal_note **chỉ 
 Không ghi database cho tới khi POST lưu. schedule_ids để trống để chọn lại lịch cho đợt mới.
 Nếu đổi route/carrier/container, frontend cần lấy lại expected_revision của chuỗi đích (0 nếu chưa có).
 
+## Danh sách giá quản trị
+
+`GET /api/megaworld/admin/rates` trả **dòng giá**: các container lưu cùng nhau (cùng tuyến, hãng, validity,
+revision, phụ phí, ghi chú, lịch tàu). Gom nhóm, đếm tab và phân trang đều chạy trong SQL.
+
+| Query | Giá trị |
+|---|---|
+| tab | current (mặc định), soon, expired, history, all |
+| pol, pod, carrier | ID; ID không tồn tại trả danh sách rỗng |
+| month | YYYY-MM, validity giao với tháng |
+| q | Tối đa 200 ký tự, không phân biệt dấu/hoa thường; khớp mã/tên hãng, tên/mã/UNLOCODE cảng |
+| page, per_page | Như API công khai; page vượt quá trả trang cuối |
+
+Response: `rows` (mảng các dòng giá, mỗi dòng là mảng container, có cost/margin/internal_note), `counts` theo tab,
+`total`, `page`, `pages`, `per_page`, `today`, `expiry_warning_days`.
+
+`POST /api/megaworld/admin/rates/export` nhận cùng bộ lọc trong body và `ids` tùy chọn (1–1000 ID phiên bản),
+trả `rows` của toàn bộ tab hoặc các dòng chứa ID đã chọn. Chỉ đọc; 409 nếu dữ liệu đổi trong lúc xuất.
+
 ## Đọc công khai
 
 Không cần token; storefront phải published=true và chủ tài khoản active=true.

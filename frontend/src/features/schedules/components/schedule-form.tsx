@@ -23,7 +23,7 @@ export function ScheduleForm({
       className="card op-form"
       onSubmit={(e) => {
         e.preventDefault();
-        s.save(false);
+        s.save();
       }}
     >
       <h2>{s.editing ? "Sửa chuyến tàu" : "Thêm chuyến tàu"}</h2>
@@ -119,19 +119,6 @@ export function ScheduleForm({
       <div className="op-actions">
         <button className="btn" disabled={s.pending}>
           Lưu chuyến
-        </button>
-        <button
-          className="btn2"
-          disabled={s.pending}
-          type="submit"
-          onClick={(e) => {
-            if (e.currentTarget.form?.checkValidity()) {
-              e.preventDefault();
-              s.save(true);
-            }
-          }}
-        >
-          Lưu & thêm tiếp
         </button>
       </div>
       {s.editing && (

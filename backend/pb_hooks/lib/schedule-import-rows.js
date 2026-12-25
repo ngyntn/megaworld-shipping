@@ -6,10 +6,9 @@ function lookup(app, owner, collection, code) {
   if (!records.length) throw new BadRequestError("Unknown or inactive " + collection + " code.");
   return records[0];
 }
-function headers(values) {
-  if (new Set(values).size !== values.length || values.some((key) => !HEADERS.includes(key)) || REQUIRED.some((key) => !values.includes(key))) throw new BadRequestError("Invalid workbook headers; use the import template.");
-  return values;
-}
+const sheet = require(__hooks + "/lib/import-sheet.js");
+const titles = () => sheet.titles(HEADERS, REQUIRED);
+const headers = (row) => sheet.headers(row, HEADERS, REQUIRED);
 function findRoute(app, owner, pol, pod) {
   const routes = app.findRecordsByFilter("routes", "owner = {:owner} && pol = {:pol} && pod = {:pod}", "", 1, 0, { owner, pol, pod });
   if (routes.length && !routes[0].getBool("active")) throw new BadRequestError("Route is inactive.");
@@ -43,4 +42,4 @@ function normalize(app, owner, headerKeys, values) {
       etd: row.etd, eta: row.eta, transit_days: Math.round((Date.parse(row.eta) - Date.parse(row.etd)) / 86400000), service_type: service },
   };
 }
-module.exports = { HEADERS, headers, normalize };
+module.exports = { HEADERS, titles, headers, normalize };

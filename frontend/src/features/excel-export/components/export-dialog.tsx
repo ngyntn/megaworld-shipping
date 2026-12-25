@@ -44,7 +44,6 @@ export function ExportDialog({ kind, selectedIds, selectedCount, filters }: Expo
         {fields.map(([key, label]) => <label key={key}>{label}<input name={key} value={details[key]} maxLength={500} onChange={e => setDetails({ ...details, [key]: e.target.value })} /></label>)}
         {kind === "rates" && <label>Số lượng container<input name="quantity" type="number" min={1} max={100000} step={1} required value={details.quantity} onChange={e => setDetails({ ...details, quantity: e.target.valueAsNumber })} /></label>}
       </fieldset>
-      <p className="export-note">Giữ ảnh, chữ ký và định dạng của file mẫu.{kind === "rates" && " Giá xuất là giá bán; mỗi loại container nằm trên một sheet. Mục phí local và các điều khoản khác giữ theo mẫu."}</p>
     </div>
     <footer>
       <ModalClose className="btn2" disabled={state.pending}>Đóng</ModalClose>

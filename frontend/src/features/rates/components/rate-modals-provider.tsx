@@ -47,7 +47,7 @@ export function RateModalsProvider({ catalog, initialRequest, children }: Props)
       )}
       {active?.kind === "import" && (
         <ModalSurface key="import" className="import-backdrop" label="Import Excel" onClosed={close}>
-          <ImportDialog />
+          <ImportDialog catalog={catalog} />
         </ModalSurface>
       )}
       {active?.kind === "history" && (

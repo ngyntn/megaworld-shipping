@@ -1,0 +1,20 @@
+const messages: [RegExp, string][] = [
+  [/Unknown or inactive carriers/, "Mã hãng tàu không có trong danh mục"],
+  [/Unknown or inactive ports/, "Mã cảng không có trong danh mục"],
+  [/Create the export route/, "Chưa có tuyến POL → POD trong danh mục"],
+  [/Duplicate route\/carrier\/container/, "Trùng tuyến, hãng, cont với dòng khác"],
+  [/cost_price_usd/, "Giá gốc không hợp lệ (số USD, tối đa 2 số lẻ)"],
+  [/margin_usd/, "Lãi không hợp lệ"],
+  [/sell_price_cents/, "Giá bán vượt giới hạn"],
+  [/default margin/, "Chưa cấu hình lãi mặc định, hãy nhập lãi"],
+  [/valid_to must not precede/, "Ngày hết hiệu lực trước ngày bắt đầu"],
+  [/valid_from/, "Ngày bắt đầu không hợp lệ (YYYY-MM-DD)"],
+  [/valid_to/, "Ngày hết hiệu lực không hợp lệ (YYYY-MM-DD)"],
+  [/service_type/, "Dịch vụ phải là direct hoặc transit"],
+  [/transit_days/, "Transit phải là số ngày từ 0 đến 365"],
+  [/container_type/, "Cont phải là 20GP, 40GP hoặc 40HC"],
+  [/trade_term/, "Điều kiện quá dài"],
+  [/cargo_type/, "Loại hàng quá dài"],
+  [/Rate series is inactive/, "Dòng giá này đang ngừng hoạt động"],
+];
+export const importMessage = (message: string) => messages.find(([pattern]) => pattern.test(message))?.[1] ?? message;

@@ -10,6 +10,7 @@ from workbook_writer import write_workbook
 from workbook_reader import read_workbook
 
 HEADERS = ["carrier_code", "pol_code", "pod_code", "container_type", "cost_price_usd", "margin_mode", "margin_usd", "valid_from", "valid_to", "service_type", "transit_days", "local_charges", "surcharges", "public_note", "internal_note"]
+TEMPLATE_HEADERS = ["carrier_code", "pol_code", "pod_code", "container_type", "cost_price_usd", "margin_usd", "valid_from", "valid_to", "service_type", "transit_days", "trade_term", "cargo_type", "local_charges", "surcharges", "public_note", "internal_note"]
 SCHEDULE_HEADERS = ["carrier_code", "pol_code", "pod_code", "vessel_name", "voyage", "etd", "eta", "service_type", "transshipment_port", "public_note"]
 
 
@@ -76,7 +77,13 @@ def check_operations(b):
         xml = workbook.read("xl/worksheets/sheet1.xml").decode()
         assert "Test ship" in xml and "cost_price" not in xml and "&lt;f&gt;" not in xml
     template = download("/api/megaworld/admin/imports/template")
-    assert read_workbook(base64.b64encode(template))[0]["values"] == HEADERS
+    sheet = read_workbook(base64.b64encode(template))
+    required = TEMPLATE_HEADERS[:5] + TEMPLATE_HEADERS[6:10]
+    assert sheet[0]["values"] == [name + " (Bắt buộc)" if name in required else name for name in TEMPLATE_HEADERS]
+    # Sample rows come from the staff catalog (one route and two carriers here) and import without errors.
+    sample = b.api("/api/megaworld/admin/imports/preview", {"file_name": "sample.xlsx",
+        "file_base64": base64.b64encode(template).decode()}, token, 201)
+    assert len(sheet) == 7 and sample["valid_rows"] == 6 and not sample["errors"]
     for index in range(8):
         b.api("/api/megaworld/admin/schedules", {**schedule_body, "voyage": f"PAGE-{index}"}, token, 201)
     first_page = b.api("/api/megaworld/admin/schedules?per_page=8&status=scheduled", token=token)
@@ -100,6 +107,15 @@ def check_operations(b):
     job = preview([row, fresh, bad])
     assert job["valid_rows"] == 2 and job["replacement_rows"] == 1 and len(job["errors"]) == 1
     assert job["items"][0]["sell_price_cents"] == 205050
+    assert job["rows"][0]["values"]["internal_note"] == "IMPORT_PRIVATE" and len(job["rows"]) == 3
+    # Rows corrected on the review screen are revalidated without a new workbook.
+    fixed = deepcopy(job["rows"])
+    fixed[2]["values"]["carrier_code"] = "TEST"
+    fixed[2]["values"]["container_type"] = "40GP"
+    edited = b.api("/api/megaworld/admin/imports/preview", {"file_name": "prices.xlsx", "rows": fixed}, token, 201)
+    assert edited["valid_rows"] == 3 and not edited["errors"]
+    b.api("/api/megaworld/admin/imports/preview", {"file_name": "prices.xlsx",
+        "rows": [{"row": 2, "values": {"owner": "x"}}]}, token, 400)
     assert len(b.records("rate_versions", token)) == 2, "Preview wrote persistent price data"
     commit = "/api/megaworld/admin/imports/" + job["id"] + "/commit"
     b.api(commit, {}, other["token"], 404)
@@ -125,7 +141,17 @@ def check_operations(b):
 
     # Schedule workbook import: new/update/error rows, automatic route creation, isolation and job-kind separation.
     template = download("/api/megaworld/admin/schedule-imports/template")
-    assert read_workbook(base64.b64encode(template))[0]["values"] == SCHEDULE_HEADERS
+    sheet = read_workbook(base64.b64encode(template))
+    optional = ["voyage", "transshipment_port", "public_note"]
+    assert sheet[0]["values"] == [name if name in optional else name + " (Bắt buộc)" for name in SCHEDULE_HEADERS]
+    sample = b.api("/api/megaworld/admin/schedule-imports/preview", {"file_name": "sample.xlsx",
+        "file_base64": base64.b64encode(template).decode()}, token, 201)
+    assert len(sheet) == 11 and sample["valid_rows"] == 10 and not sample["errors"] and len(sample["rows"]) == 10
+    # Edited rows are revalidated without a new workbook.
+    changed = deepcopy(sample["rows"][:2])
+    changed[0]["values"]["eta"] = "2000-01-01"
+    again = b.api("/api/megaworld/admin/schedule-imports/preview", {"file_name": "sample.xlsx", "rows": changed}, token, 201)
+    assert again["valid_rows"] == 1 and again["errors"][0]["row"] == changed[0]["row"]
     pod2 = b.create("ports", {**a["owner"], "code": "POD2", "name": "Second destination", "country_code": "US", "can_be_pod": True, "active": True}, token)
     eta = (today + timedelta(days=18)).isoformat()
 

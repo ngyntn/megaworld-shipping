@@ -13,6 +13,11 @@ routerAdd("GET", "/api/megaworld/admin/schedules", (e) => {
   e.response.header().set("Cache-Control", "no-store");
   return e.json(200, require(__hooks + "/lib/schedules.js").list(e.app, owner, e.requestInfo().query, false));
 }, $apis.requireAuth("staff"));
+routerAdd("GET", "/api/megaworld/admin/carriers/rate-counts", (e) => {
+  const owner = require(__hooks + "/lib/security.js").staff(e);
+  e.response.header().set("Cache-Control", "no-store");
+  return e.json(200, require(__hooks + "/lib/catalog.js").rateCounts(e.app, owner));
+}, $apis.requireAuth("staff"));
 routerAdd("GET", "/api/megaworld/admin/dashboard", (e) => {
   const owner = require(__hooks + "/lib/security.js").staff(e);
   e.response.header().set("Cache-Control", "no-store");

@@ -5,7 +5,6 @@ import { CarrierLogo } from "@/components/ui/carrier-logo";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SaveQuoteButton } from "@/features/workspace/components/save-quote-button";
 import { money, shortDate, timestamp } from "@/lib/format";
-import { SearchX } from "lucide-react";
 import { ListLoader } from "@/components/feedback/list-loader";
 import { EmptyState } from "@/components/feedback/empty-state";
 import type { RateList } from "../types";
@@ -31,7 +30,7 @@ export function RatesTable({
       <table className="rate-table">
         <colgroup>
           {[
-            44, 150, 190, 150, 150, 150, 150, 130, 64, 160, 116, 210, 110, 186,
+            44, 150, 190, 150, 150, 150, 130, 64, 160, 116, 210, 210, 110, 186,
           ].map((w, i) => (
             <col key={i} style={{ width: w }} />
           ))}
@@ -45,11 +44,11 @@ export function RatesTable({
               "20GP",
               "40GP",
               "40HC",
-              "45HC",
               "Phụ phí",
               "ĐK",
               "Validity",
               "Trạng thái",
+              "Ghi chú cho khách",
               "Ghi chú nội bộ",
               "Cập nhật",
               "Thao tác",
@@ -122,7 +121,7 @@ export function RatesTable({
                     {r.polCode} → {r.podCode}
                   </small>
                 </td>
-                {["20GP", "40GP", "40HC", "45HC"].map((c) => {
+                {["20GP", "40GP", "40HC"].map((c) => {
                   const line = group.find((x) => x.container_type === c);
                   return (
                     <td key={c} className="price-cell">
@@ -153,6 +152,7 @@ export function RatesTable({
                     {status}
                   </span>
                 </td>
+                <td>{r.public_note || "—"}</td>
                 <td>
                   {r.internal_note && (
                     <span className="internal-note">{r.internal_note}</span>
@@ -200,7 +200,7 @@ export function RatesTable({
       </table>
       {loading && <ListLoader label="Đang tải danh sách giá cước…" />}
       {!loading && !rows.length && (
-        <EmptyState icon={SearchX} message="Không có giá phù hợp với bộ lọc." />
+        <EmptyState message="Không có giá phù hợp với bộ lọc." />
       )}
     </div>
   );

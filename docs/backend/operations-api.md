@@ -11,6 +11,7 @@ API storefront chỉ hoạt động khi published=true và chủ tài khoản ac
 | `POST /api/megaworld/admin/schedules` | Tạo chuyến, trả 201 |
 | `PATCH /api/megaworld/admin/schedules/{id}` | Sửa/hủy chuyến, trả 200 |
 | `GET /api/megaworld/admin/schedules` | Danh sách lịch tàu riêng, gồm cả cancelled |
+| `GET /api/megaworld/admin/carriers/rate-counts` | `counts`: số chuỗi giá theo ID hãng; hãng chưa có giá không xuất hiện |
 
 Payload tạo hoặc sửa là đầy đủ các trường bắt buộc:
 
@@ -63,6 +64,7 @@ trả 400 và cần thu hẹp bộ lọc. page/per_page không giới hạn số
 | container_type | 20GP/40GP/40HC | Không |
 | status | all/valid/upcoming/expired; compare chỉ valid | Admin: scheduled/cancelled; công khai chỉ scheduled |
 | sort | price, price_desc, transit, departure | Không; ETD tăng dần |
+| q | Không (danh sách giá quản trị: [api.md](api.md)) | Chỉ Admin: tàu, số chuyến, tên POL/POD, mã hãng; không phân biệt dấu |
 | from, to | Không | Khoảng ETD gồm cả hai đầu, YYYY-MM-DD |
 
 Compare bắt buộc container_type và route (hoặc đủ pol/pod). Giá hết hạn không xuất hiện khi so sánh.
@@ -81,7 +83,10 @@ GET /api/megaworld/storefronts/nguyen-an/schedules?route=ROUTE_ID&from=2026-11-0
 
 ## Import giá từ Excel
 
-1. `GET /api/megaworld/admin/imports/template` tải template `.xlsx` có dòng ví dụ.
+1. `GET /api/megaworld/admin/imports/template` tải template `.xlsx` có tối đa 10 dòng ví dụ lấy từ danh mục của nhân viên.
+
+Import lịch tàu (`/api/megaworld/admin/schedule-imports/...`) dùng cùng cách: template 10 dòng, cột bắt buộc ghi
+“(Bắt buộc)”, preview nhận `file_base64` hoặc `rows` và trả lại `rows`.
 2. Sửa dữ liệu theo mã danh mục của chính nhân viên; tải lên qua `POST /api/megaworld/admin/imports/preview`.
 3. Hiển thị kết quả mới/thay thế/lỗi; xác nhận bằng `POST /api/megaworld/admin/imports/{job_id}/commit` với `{}`.
 
@@ -94,7 +99,16 @@ Request preview:
 }
 ```
 
-Response 201 có id, status, total_rows, valid_rows, new_rows, replacement_rows, errors và items.
+Sau khi sửa trên màn kiểm tra, gửi lại cùng endpoint với `rows` thay cho `file_base64`;
+mỗi lần kiểm tra tạo một job mới:
+
+```json
+{ "file_name": "gia-cuoc.xlsx", "rows": [{ "row": 2, "values": { "carrier_code": "ONE" } }] }
+```
+
+`values` dùng tên cột của template, giá trị là chuỗi (ví dụ trên được rút gọn).
+
+Response 201 có id, status, total_rows, valid_rows, new_rows, replacement_rows, errors, items và rows (nội dung từng ô của mọi dòng).
 errors chứa row/message; items chứa số dòng Excel, action=new/replace, giá gốc/lãi/giá bán và revision.
 Đây là dữ liệu riêng của người đang đăng nhập. Preview kiểm tra bằng chính logic lưu giá nhưng rollback,
 không thay đổi giá hiện hành. Payload hợp lệ được giữ trong import_jobs; client không được sửa job trực tiếp.
@@ -103,14 +117,16 @@ Các cột template:
 
 ```text
 carrier_code, pol_code, pod_code, container_type, cost_price_usd,
-margin_mode, margin_usd, valid_from, valid_to, service_type, transit_days,
-local_charges, surcharges, public_note, internal_note
+margin_usd, valid_from, valid_to, service_type, transit_days,
+trade_term, cargo_type, local_charges, surcharges, public_note, internal_note
 ```
 
-Cột từ carrier_code đến transit_days bắt buộc có header, trừ margin_usd có thể bỏ khi không dùng row mode.
+Cột từ carrier_code đến transit_days bắt buộc có header, trừ margin_usd được phép bỏ. File mẫu ghi thêm
+“(Bắt buộc)” sau tên các cột này; khi import, phần trong ngoặc được bỏ qua.
 Các cột sau transit_days tùy chọn. Tiền trong Excel dùng USD, dấu chấm thập phân, tối đa hai chữ số,
 không kèm ký hiệu tiền hoặc dấu phân cách hàng nghìn. API tự chuyển sang cents chính xác.
-Row mode cần margin_usd; default/route để trống margin_usd và dùng cấu hình lợi nhuận hiện có.
+Có margin_usd thì lãi áp dụng cho dòng đó; để trống thì dùng lãi theo tuyến, chưa cấu hình thì dùng lãi mặc định.
+trade_term trống là FOB, cargo_type trống là GC. File theo mẫu cũ còn cột margin_mode vẫn được nhận.
 Ngày là YYYY-MM-DD hoặc ô Excel định dạng ngày, không có giờ. Mỗi dòng ứng với một container.
 File không tạo hãng/cảng/tuyến mới; cần tạo danh mục trước. Không gắn lịch tàu khi import giá.
 

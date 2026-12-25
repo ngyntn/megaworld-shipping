@@ -1,18 +1,15 @@
 import "server-only";
-import type PocketBase from "pocketbase";
-import { getAllSchedules } from "@/features/schedules/services/all-schedules";
-import { matchesScheduleSearch } from "@/features/schedules/utils";
 import { SCHEDULE_PAGE_SIZE } from "@/lib/pagination";
 import { requireSession } from "@/features/auth/services/session";
 import { carrierLogoUrl, getCarrierLogos } from "@/lib/pocketbase/files";
 import type { OperationsCatalog, AccountData, SchedulePage } from "../types";
 export async function getOperationsCatalog(): Promise<OperationsCatalog> {
   const { pb } = await requireSession();
-  const [carriers, ports, routes, series] = await Promise.all([
+  const [carriers, ports, routes, rates] = await Promise.all([
     pb.collection("carriers").getFullList({ sort: "code" }),
     pb.collection("ports").getFullList({ sort: "-can_be_pol,name" }),
     pb.collection("routes").getFullList(),
-    pb.collection("rate_series").getFullList({ fields: "carrier" }),
+    pb.send<{ counts: Record<string, number> }>("/api/megaworld/admin/carriers/rate-counts", {}),
   ]);
   return {
     carriers: carriers.map((c) => ({
@@ -22,7 +19,7 @@ export async function getOperationsCatalog(): Promise<OperationsCatalog> {
       active: c.active,
       logo: c.logo,
       logoUrl: carrierLogoUrl(pb, { id: c.id, logo: c.logo }),
-      rateCount: series.filter((s) => s.carrier === c.id).length,
+      rateCount: rates.counts[c.id] ?? 0,
     })),
     ports: ports.map((p) => ({
       id: p.id,
@@ -43,29 +40,13 @@ export async function getOperationsCatalog(): Promise<OperationsCatalog> {
     })),
   };
 }
-/** The backend has no keyword filter: match across every page here, then cut out the requested one. */
-async function searchSchedules(pb: PocketBase, filters: Record<string, string>, keyword: string): Promise<SchedulePage> {
-  const matches = (await getAllSchedules(pb, filters)).filter((row) => matchesScheduleSearch(row, keyword));
-  const page = Math.max(1, Number(filters.page) || 1);
-  const start = (page - 1) * SCHEDULE_PAGE_SIZE;
-  return {
-    items: matches.slice(start, start + SCHEDULE_PAGE_SIZE),
-    page,
-    has_more: start + SCHEDULE_PAGE_SIZE < matches.length,
-    total: matches.length,
-    pages: Math.max(1, Math.ceil(matches.length / SCHEDULE_PAGE_SIZE)),
-  };
-}
 export async function getSchedules(
   query: Record<string, string> = {},
 ): Promise<SchedulePage> {
   const { pb } = await requireSession();
-  const { q = "", ...filters } = query;
-  const result = q.trim()
-    ? await searchSchedules(pb, filters, q.trim())
-    : await pb.send<SchedulePage>("/api/megaworld/admin/schedules", {
-        query: { ...filters, per_page: SCHEDULE_PAGE_SIZE },
-      });
+  const result = await pb.send<SchedulePage>("/api/megaworld/admin/schedules", {
+    query: { ...query, ...(query.q && { q: query.q.trim().slice(0, 200) }), per_page: SCHEDULE_PAGE_SIZE },
+  });
   if (result.page > result.pages) return getSchedules({ ...query, page: String(result.pages) });
   const logos = await getCarrierLogos(pb);
   return { ...result, items: result.items.map((schedule) => ({ ...schedule, carrier: { ...schedule.carrier, logoUrl: logos.get(schedule.carrier.id) || "" } })) };
